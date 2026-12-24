@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import { ChevronDown } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
-import { Field } from '@/components/form'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -81,28 +81,13 @@ export function InteractionForm({
 
   return (
     <form noValidate onSubmit={submit} className="grid gap-3">
-      <fieldset>
-        <legend className="sr-only">Tipo de registro</legend>
-        <div className="flex flex-wrap gap-1">
-          {types.map((option) => (
-            <label
-              key={option}
-              className="flex h-11 cursor-pointer items-center rounded-sm px-3 text-sm font-semibold text-muted-foreground hover:text-foreground has-checked:bg-brand has-checked:text-brand-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring sm:h-8"
-            >
-              <input type="radio" value={option} className="sr-only" {...register('type')} />
-              {interactionTypeLabel[option]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <div className="grid gap-1.5">
+      <div>
         <Textarea
           aria-label="Descrição"
           aria-invalid={!!formState.errors.content}
           placeholder={placeholder[type]}
           maxLength={4000}
-          className="min-h-20"
+          className="min-h-18 resize-none rounded-none border-0 bg-transparent p-0 text-lg leading-snug shadow-none focus-visible:ring-0 md:text-xl dark:bg-transparent"
           {...register('content', { validate: (value) => !!value.trim() || 'Escreva o que aconteceu.' })}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
@@ -118,31 +103,50 @@ export function InteractionForm({
         )}
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        {pickingDate ? (
-          <div className="flex items-end gap-1">
-            <Field label="Quando" required error={formState.errors.occurredAt?.message}>
-              {(aria) => (
-                <Input
-                  type="datetime-local"
-                  className="w-auto"
-                  {...aria}
-                  {...register('occurredAt', { required: 'Informe a data e a hora.' })}
-                />
-              )}
-            </Field>
-            {!interaction && (
-              <Button type="button" variant="ghost" onClick={clearDate}>
-                Agora
-              </Button>
-            )}
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <fieldset className="max-sm:w-full">
+          <legend className="sr-only">Tipo de registro</legend>
+          <div className="flex">
+            {types.map((option) => (
+              <label
+                key={option}
+                className="flex h-11 flex-auto cursor-pointer items-center justify-center rounded-sm px-1.5 text-sm font-semibold text-muted-foreground transition-colors [font-stretch:85%] hover:text-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:ring-[3px] has-focus-visible:ring-ring sm:h-9 sm:px-2.5 sm:[font-stretch:100%]"
+              >
+                <input type="radio" value={option} className="sr-only" {...register('type')} />
+                {interactionTypeLabel[option]}
+              </label>
+            ))}
           </div>
-        ) : (
-          <Button type="button" variant="ghost" className="-ml-3 text-muted-foreground" onClick={pickDate}>
-            Aconteceu antes?
-          </Button>
-        )}
-        <div className="ml-auto flex gap-2">
+        </fieldset>
+
+        <div className="flex flex-1 flex-wrap items-end justify-end gap-2">
+          {pickingDate ? (
+            <div className="mr-auto flex items-end gap-1 sm:mr-0">
+              <Input
+                type="datetime-local"
+                aria-label="Quando aconteceu"
+                aria-invalid={!!formState.errors.occurredAt}
+                className="w-auto"
+                {...register('occurredAt', { required: true })}
+              />
+              {!interaction && (
+                <Button type="button" variant="ghost" onClick={clearDate}>
+                  Agora
+                </Button>
+              )}
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              className="px-2 text-muted-foreground max-sm:mr-auto"
+              onClick={pickDate}
+            >
+              Foi agora
+              <ChevronDown aria-hidden />
+              <span className="sr-only">, mudar data e hora</span>
+            </Button>
+          )}
           {interaction && (
             <Button type="button" variant="ghost" onClick={onDone}>
               Cancelar

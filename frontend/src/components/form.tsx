@@ -395,16 +395,18 @@ export function FilterSelect({
   onChange,
   options,
   all = 'Todos',
+  className,
 }: {
   label: string
   value: string
   onChange: (value: string) => void
   options: { value: string; label: ReactNode }[]
   all?: string
+  className?: string
 }) {
   return (
     <Select value={value || '__all'} onValueChange={(next) => onChange(next === '__all' ? '' : next)}>
-      <SelectTrigger aria-label={label} className="bg-card">
+      <SelectTrigger aria-label={label} className={cn('bg-card', className)}>
         <span className="text-muted-foreground">{label}:</span> <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -419,7 +421,15 @@ export function FilterSelect({
   )
 }
 
-export function OwnerFilter({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function OwnerFilter({
+  value,
+  onChange,
+  className,
+}: {
+  value: string
+  onChange: (value: string) => void
+  className?: string
+}) {
   const { data = [] } = useUserOptions()
   if (data.length < 2) return null
   return (
@@ -427,6 +437,7 @@ export function OwnerFilter({ value, onChange }: { value: string; onChange: (val
       label="Responsável"
       value={value}
       onChange={onChange}
+      className={className}
       options={data.map((user) => ({ value: user.id, label: user.name }))}
     />
   )

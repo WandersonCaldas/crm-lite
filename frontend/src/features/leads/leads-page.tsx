@@ -1,12 +1,14 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { MessageCircle, Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { FilterSelect, OwnerFilter } from '@/components/form'
-import { Empty, ListSkeleton, LoadError, Page, Pagination, Panel, SearchInput, Tag } from '@/components/page'
+import { Empty, ListSkeleton, LoadError, Page, Pagination, Tag } from '@/components/page'
+import { PosterMoney } from '@/components/money'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { FilterBar, plainFilter } from '@/features/customers/filter-bar'
 import { api } from '@/lib/api'
-import { ago, money } from '@/lib/format'
+import { since, whatsappUrl } from '@/lib/format'
 import { useCreateParam, useFilters } from '@/lib/hooks'
 import { leadStatusColor, leadStatusLabel, sourceLabel, toOptions } from '@/lib/labels'
 import type { Lead, LeadStatus, Paged } from '@/lib/types'
@@ -17,7 +19,14 @@ import { editableStatuses, useLeadStatus, type EditableStatus } from './use-lead
 type LeadPage = Paged<Lead> & { counts: Partial<Record<LeadStatus, number>> }
 
 const pageSize = 20
-const statuses = Object.keys(leadStatusLabel) as LeadStatus[]
+const statusPlural: Record<LeadStatus, string> = {
+  New: 'Novos',
+  Contacted: 'Em contato',
+  Qualified: 'Qualificados',
+  Converted: 'Convertidos',
+  Discarded: 'Descartados',
+}
+const statuses = Object.keys(statusPlural) as LeadStatus[]
 
 export default function LeadsPage() {
   const navigate = useNavigate()
@@ -48,14 +57,17 @@ export default function LeadsPage() {
   return (
     <Page
       title="Leads"
-      description="Quem demonstrou interesse e ainda não é cliente."
       actions={
         <Button onClick={() => setCreating(true)}>
           <Plus /> Novo lead
         </Button>
       }
     >
-      <div role="group" aria-label="Filtrar por situação" className="mb-3 flex flex-wrap gap-1">
+      <div
+        role="group"
+        aria-label="Filtrar por situação"
+        className="mb-6 grid grid-cols-3 gap-y-2 sm:mb-8 sm:flex sm:flex-wrap sm:gap-x-2 lg:gap-x-4"
+      >
         <StatusFilter
           label="Todos"
           count={total}
@@ -65,62 +77,76 @@ export default function LeadsPage() {
         {statuses.map((status) => (
           <StatusFilter
             key={status}
-            label={leadStatusLabel[status]}
+            label={statusPlural[status]}
             count={counts && (counts[status] ?? 0)}
             active={filters.situacao === status}
+            closed={status === 'Converted' || status === 'Discarded'}
             onClick={() => setFilter('situacao', status)}
           />
         ))}
       </div>
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>button]:w-full [&>button]:min-w-0 sm:[&>button]:w-fit">
-        <SearchInput
-          value={filters.busca}
-          onChange={(value) => setFilter('busca', value)}
-          placeholder="Buscar por nome, empresa ou telefone"
-          className="col-span-2 sm:w-80"
-        />
+      <FilterBar
+        search={filters.busca}
+        onSearch={(value) => setFilter('busca', value)}
+        placeholder="Nome, empresa ou telefone"
+        activeCount={[filters.origem, filters.responsavel].filter(Boolean).length}
+      >
         <FilterSelect
           label="Origem"
           value={filters.origem}
           onChange={(value) => setFilter('origem', value)}
           all="Todas"
+          className={plainFilter}
           options={toOptions(sourceLabel)}
         />
-        <OwnerFilter value={filters.responsavel} onChange={(value) => setFilter('responsavel', value)} />
-      </div>
+        <OwnerFilter
+          value={filters.responsavel}
+          onChange={(value) => setFilter('responsavel', value)}
+          className={plainFilter}
+        />
+      </FilterBar>
 
-      {query.isError && !leads ? (
-        <LoadError error={query.error} retry={() => query.refetch()} />
-      ) : (
-        <Panel className={cn('transition-opacity', query.isPlaceholderData && 'opacity-60')}>
-          {!leads ? (
-            <ListSkeleton rows={8} />
-          ) : leads.length ? (
-            <LeadList leads={leads} />
-          ) : active || page > 1 ? (
-            <Empty
-              title="Nenhum lead com esses filtros"
-              action={
-                <Button variant="outline" onClick={clear}>
-                  Limpar filtros
-                </Button>
-              }
-            >
-              Escolha outra situação ou remova algum filtro.
-            </Empty>
-          ) : (
-            <Empty
-              title="Nenhum lead por aqui"
-              action={<Button onClick={() => setCreating(true)}>Cadastrar lead</Button>}
-            >
-              Anote quem pediu orçamento ou chamou no WhatsApp. Quando avançar, converta em cliente.
-            </Empty>
-          )}
-          {query.data && (
+      <div
+        className={cn(
+          'mt-4 border-t-2 border-foreground transition-opacity',
+          query.isPlaceholderData && 'opacity-60',
+        )}
+      >
+        {leads?.length ? (
+          <LeadList leads={leads} />
+        ) : leads && (active || page > 1) ? (
+          <Empty
+            large
+            title="Nenhum lead com esses filtros"
+            action={
+              <Button variant="outline" onClick={clear}>
+                Limpar filtros
+              </Button>
+            }
+          >
+            Escolha outra situação ou remova algum filtro.
+          </Empty>
+        ) : leads ? (
+          <Empty
+            large
+            title="Quem chamou e ainda não comprou?"
+            action={<Button onClick={() => setCreating(true)}>Cadastrar lead</Button>}
+          >
+            Anote quem pediu orçamento ou mandou mensagem. Quando avançar, converta em cliente.
+          </Empty>
+        ) : query.isError ? (
+          <div className="py-6">
+            <LoadError error={query.error} retry={() => query.refetch()} />
+          </div>
+        ) : (
+          <ListSkeleton rows={8} />
+        )}
+        {query.data && (
+          <div className="[&>nav]:pr-0 [&>nav]:pl-0">
             <Pagination page={page} pageSize={pageSize} total={query.data.total} onChange={setPage} />
-          )}
-        </Panel>
-      )}
+          </div>
+        )}
+      </div>
 
       {creating && <LeadForm onOpenChange={setCreating} onSaved={({ id }) => navigate(`/app/leads/${id}`)} />}
     </Page>
@@ -131,11 +157,14 @@ function StatusFilter({
   label,
   count,
   active,
+  closed,
   onClick,
 }: {
   label: string
   count?: number
   active: boolean
+  /** Já saiu da fila: o número perde peso. */
+  closed?: boolean
   onClick: () => void
 }) {
   return (
@@ -144,33 +173,41 @@ function StatusFilter({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'flex h-11 items-center gap-1.5 rounded-sm px-3 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:h-9',
-        active ? 'bg-brand text-brand-foreground' : 'text-muted-foreground hover:text-foreground',
+        'rounded-md px-3 py-2.5 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring sm:min-w-28 sm:px-4 lg:min-w-36',
+        active ? 'bg-brand text-brand-foreground' : 'hover:bg-foreground/5',
       )}
     >
-      {label}
-      {count !== undefined && <span className="tabular font-normal">{count.toLocaleString('pt-BR')}</span>}
+      <span className={cn('poster tabular block text-4xl lg:text-5xl', !active && (closed || !count) && 'text-muted-foreground')}>
+        {count?.toLocaleString('pt-BR') ?? <span className="opacity-0">0</span>}
+      </span>
+      <span className={cn('mt-1 block text-sm', active ? 'font-bold' : 'text-muted-foreground')}>{label}</span>
     </button>
   )
 }
 
 function LeadName({ lead }: { lead: Lead }) {
   return (
-    <Link
-      to={`/app/leads/${lead.id}`}
-      className="block min-w-0 truncate font-bold outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-    >
-      {lead.name}
-    </Link>
+    <>
+      <Link
+        to={`/app/leads/${lead.id}`}
+        className="poster line-clamp-2 text-xl leading-[1.05] outline-none after:absolute after:inset-0 focus-visible:after:ring-[3px] focus-visible:after:ring-ring focus-visible:after:ring-inset lg:text-[1.375rem]"
+      >
+        {lead.name}
+      </Link>
+      {lead.company && <span className="mt-1 block text-sm text-muted-foreground">{lead.company}</span>}
+    </>
   )
 }
 
-function StatusSelect({ lead, className }: { lead: Lead; className?: string }) {
+function StatusSelect({ lead }: { lead: Lead }) {
   const { status, change, busy } = useLeadStatus(lead)
   if (status === 'Converted') return <Tag color={leadStatusColor.Converted}>{leadStatusLabel.Converted}</Tag>
   return (
     <Select value={status} disabled={busy} onValueChange={(value) => change(value as EditableStatus)}>
-      <SelectTrigger aria-label={`Situação de ${lead.name}`} className={cn('relative z-10 bg-card', className)}>
+      <SelectTrigger
+        aria-label={`Situação de ${lead.name}`}
+        className="relative z-10 -ml-2 border-transparent bg-transparent px-2 shadow-none hover:border-input dark:bg-transparent"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -184,68 +221,106 @@ function StatusSelect({ lead, className }: { lead: Lead; className?: string }) {
   )
 }
 
+/** Responder rápido é o que ganha o lead: a conversa abre direto da lista. */
+function ReplyButton({ lead }: { lead: Lead }) {
+  if (!lead.phone || lead.status === 'Converted' || lead.status === 'Discarded') return null
+  return (
+    <Button asChild variant="ghost" size="icon" className="relative z-10">
+      <a
+        href={whatsappUrl(lead.phone)}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`WhatsApp de ${lead.name}`}
+        title="Chamar no WhatsApp"
+      >
+        <MessageCircle className="size-5" />
+      </a>
+    </Button>
+  )
+}
+
+const Arrival = ({ lead }: { lead: Lead }) =>
+  lead.status === 'New' ? (
+    <span className="font-semibold">espera {since(lead.createdAt)}</span>
+  ) : (
+    <span className="text-muted-foreground">{since(lead.createdAt)}</span>
+  )
+
 function LeadList({ leads }: { leads: Lead[] }) {
   return (
     <>
       <ul className="divide-y lg:hidden">
         {leads.map((lead) => (
-          <li key={lead.id} className="relative px-4 py-3 hover:bg-accent">
-            <div className="flex items-baseline justify-between gap-3">
-              <LeadName lead={lead} />
+          <li key={lead.id} className="relative pt-3.5 pb-1.5 active:bg-accent">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <LeadName lead={lead} />
+              </div>
               {lead.estimatedValue !== null && (
-                <span className="tabular shrink-0 font-semibold">{money(lead.estimatedValue)}</span>
+                <PosterMoney value={lead.estimatedValue} className="tabular shrink-0 text-xl" />
               )}
             </div>
-            {lead.company && <p className="truncate text-sm">{lead.company}</p>}
-            <div className="mt-1 flex items-center justify-between gap-3">
-              <p className="min-w-0 truncate text-sm text-muted-foreground">
-                {sourceLabel[lead.source]} · {ago(lead.createdAt)}
-              </p>
-              <StatusSelect lead={lead} className="shrink-0" />
+            <p className="mt-1.5 text-sm">
+              <Arrival lead={lead} />
+              <span className="ml-3 text-muted-foreground">{sourceLabel[lead.source]}</span>
+            </p>
+            <div className="flex min-h-11 items-center justify-between gap-3">
+              <StatusSelect lead={lead} />
+              <span className="-mr-3 sm:-mr-2">
+                <ReplyButton lead={lead} />
+              </span>
             </div>
           </li>
         ))}
       </ul>
 
-      <table className="w-full table-fixed max-lg:hidden">
-        <thead className="border-b text-left text-sm text-muted-foreground [&_th]:px-4 [&_th]:py-2.5 [&_th]:font-semibold">
+      <table className="w-full max-lg:hidden">
+        <thead className="text-left text-sm text-muted-foreground [&_th]:py-2.5 [&_th]:pr-6 [&_th]:font-normal">
           <tr>
-            <th scope="col" className="w-[28%]">
-              Lead
+            <th scope="col">Lead</th>
+            <th scope="col" className="w-44">
+              Chegou
             </th>
-            <th scope="col" className="w-48">
+            <th scope="col" className="w-44">
+              Origem
+            </th>
+            <th scope="col" className="w-44">
               Situação
             </th>
-            <th scope="col">Origem</th>
-            <th scope="col">Responsável</th>
-            <th scope="col">Chegou</th>
-            <th scope="col" className="w-36 text-right">
+            <th scope="col" className="w-48 text-right">
               Valor estimado
+            </th>
+            <th scope="col" className="w-9 pr-0!">
+              <span className="sr-only">Responder</span>
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y">
+        <tbody>
           {leads.map((lead) => (
-            <tr key={lead.id} className="relative hover:bg-accent [&>td]:truncate [&>td]:px-4 [&>td]:py-2.5">
-              <td>
+            <tr
+              key={lead.id}
+              className="group relative [&>td]:border-t [&>td]:py-3 [&>td]:pr-6 [&>td]:align-baseline"
+            >
+              <td className="decoration-2 underline-offset-4 group-hover:[&>a]:underline">
                 <LeadName lead={lead} />
-                {lead.company && (
-                  <span className="block truncate text-sm text-muted-foreground">{lead.company}</span>
-                )}
               </td>
               <td>
-                <StatusSelect lead={lead} className="w-full" />
+                <Arrival lead={lead} />
               </td>
-              <td>{sourceLabel[lead.source]}</td>
-              <td>{lead.owner?.name}</td>
-              <td className="text-sm">{ago(lead.createdAt)}</td>
-              <td
-                className={cn(
-                  'tabular text-right',
-                  lead.estimatedValue === null ? 'text-sm text-muted-foreground' : 'font-semibold',
+              <td>
+                {sourceLabel[lead.source]}
+                <span className="block text-sm text-muted-foreground">{lead.owner?.name}</span>
+              </td>
+              <td className="py-2!">
+                <StatusSelect lead={lead} />
+              </td>
+              <td className="text-right">
+                {lead.estimatedValue !== null && (
+                  <PosterMoney value={lead.estimatedValue} className="tabular text-2xl" />
                 )}
-              >
-                {lead.estimatedValue === null ? 'Não informado' : money(lead.estimatedValue)}
+              </td>
+              <td className="py-2! pr-0!">
+                <ReplyButton lead={lead} />
               </td>
             </tr>
           ))}

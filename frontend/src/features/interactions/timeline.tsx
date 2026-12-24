@@ -1,20 +1,11 @@
 import { useState } from 'react'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import { differenceInCalendarDays, parseISO } from 'date-fns'
-import {
-  EllipsisVertical,
-  History,
-  Mail,
-  MessageCircle,
-  Phone,
-  StickyNote,
-  Users,
-  type LucideIcon,
-} from 'lucide-react'
+import { EllipsisVertical } from 'lucide-react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { useConfirm } from '@/components/confirm'
-import { Empty, ListSkeleton, LoadError, Panel } from '@/components/page'
+import { Empty, ListSkeleton, LoadError } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -23,26 +14,20 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { api } from '@/lib/api'
-import { dateTime, time } from '@/lib/format'
+import { monthShort, time } from '@/lib/format'
 import { interactionTypeLabel } from '@/lib/labels'
 import { useCanDelete } from '@/lib/query'
-import type { Interaction, InteractionType, Paged } from '@/lib/types'
+import type { Interaction, Paged } from '@/lib/types'
+import { groupByDay } from './group-by-day'
 import { InteractionForm, type InteractionScope } from './interaction-form'
 
-const typeIcon: Record<InteractionType, LucideIcon> = {
-  Note: StickyNote,
-  Call: Phone,
-  Email: Mail,
-  WhatsApp: MessageCircle,
-  Meeting: Users,
-  System: History,
-}
-
-function moment(iso: string) {
-  const days = differenceInCalendarDays(new Date(), parseISO(iso))
-  if (days === 0) return `hoje às ${time(iso)}`
-  if (days === 1) return `ontem às ${time(iso)}`
-  return dateTime(iso)
+function dayLabel(day: string) {
+  const days = differenceInCalendarDays(new Date(), parseISO(day))
+  if (days === 0) return 'hoje'
+  if (days === 1) return 'ontem'
+  const [year, month] = day.split('-')
+  const name = monthShort(`${year}-${month}`)
+  return Number(year) === new Date().getFullYear() ? name : `${name} ${year}`
 }
 
 /** Histórico de contatos com registro rápido. Já traz título e superfície próprios. */
@@ -63,57 +48,66 @@ export function InteractionTimeline({ customerId, leadId, opportunityId }: Inter
   const items = query.data?.pages.flatMap((page) => page.items)
 
   return (
-    <Panel title="Histórico">
-      <div className="border-b p-4">
+    <section className="rounded-md bg-card max-sm:-mx-4 max-sm:rounded-none">
+      <h2 className="sr-only">Histórico</h2>
+      <div className="border-b-2 border-foreground p-4 sm:p-6">
         <InteractionForm key={customerId ?? leadId ?? opportunityId} scope={scope} />
       </div>
       {items ? (
         items.length === 0 ? (
-          <Empty title="Nenhum contato registrado">
-            Anote a primeira conversa acima. Ela fica visível para toda a equipe.
+          <Empty title="A conversa começa aqui" className="sm:py-10">
+            Registre o primeiro contato no campo acima. Toda a equipe passa a ver o que foi combinado.
           </Empty>
         ) : (
           <ol className="divide-y">
-            {items.map((item) => (
-              <TimelineItem
-                key={item.id}
-                interaction={item}
-                showOpportunity={!opportunityId}
-                onDelete={() =>
-                  confirm({
-                    title: 'Excluir este registro?',
-                    onConfirm: () => remove.mutateAsync(item.id),
-                  })
-                }
-              />
+            {groupByDay(items).map(({ day, items: entries }) => (
+              <li key={day} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 px-4 py-4 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:px-6 sm:py-5">
+                <p className="text-sm leading-tight text-muted-foreground">
+                  <span className="poster tabular block text-3xl text-foreground sm:text-4xl">{day.slice(8)}</span>
+                  {dayLabel(day)}
+                </p>
+                <ol className="grid gap-5">
+                  {entries.map((item) => (
+                    <Entry
+                      key={item.id}
+                      interaction={item}
+                      showOpportunity={!opportunityId}
+                      onDelete={() =>
+                        confirm({
+                          title: 'Excluir este registro?',
+                          onConfirm: () => remove.mutateAsync(item.id),
+                        })
+                      }
+                    />
+                  ))}
+                </ol>
+              </li>
             ))}
           </ol>
         )
       ) : query.isError ? (
-        <div className="p-4">
+        <div className="p-4 sm:p-6">
           <LoadError error={query.error} retry={() => query.refetch()} />
         </div>
       ) : (
         <ListSkeleton rows={4} />
       )}
       {query.hasNextPage && (
-        <div className="border-t p-2">
-          <Button
-            variant="ghost"
-            className="w-full"
-            disabled={query.isFetchingNextPage}
-            onClick={() => query.fetchNextPage()}
-          >
-            {query.isFetchingNextPage ? 'Carregando...' : 'Carregar mais'}
-          </Button>
-        </div>
+        <button
+          type="button"
+          disabled={query.isFetchingNextPage}
+          onClick={() => query.fetchNextPage()}
+          className="h-14 w-full rounded-b-md border-t px-4 text-left font-semibold outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset disabled:text-muted-foreground sm:pl-[6.75rem]"
+        >
+          {query.isFetchingNextPage ? 'Carregando...' : 'Ver registros mais antigos'}
+        </button>
       )}
       {dialog}
-    </Panel>
+    </section>
   )
 }
 
-function TimelineItem({
+function Entry({
   interaction,
   showOpportunity,
   onDelete,
@@ -125,52 +119,62 @@ function TimelineItem({
   const { type, content, occurredAt, user, opportunity } = interaction
   const [editing, setEditing] = useState(false)
   const canChange = useCanDelete(user?.id)
-  const Icon = typeIcon[type]
-  const system = type === 'System'
+  const clock = (
+    <time dateTime={occurredAt} className="tabular">
+      {time(occurredAt)}
+    </time>
+  )
 
+  if (type === 'System')
+    return (
+      <li className="text-sm text-muted-foreground">
+        {clock} <span className="ml-1 break-words">{content}</span>
+      </li>
+    )
   if (editing)
     return (
-      <li className="p-4">
+      <li>
         <InteractionForm interaction={interaction} onDone={() => setEditing(false)} />
       </li>
     )
 
   return (
-    <li className="flex gap-3 px-4 py-3">
-      <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm text-muted-foreground">
-          {!system && <span className="font-bold text-foreground">{interactionTypeLabel[type]}</span>}
-          {!system && ' · '}
-          <time dateTime={occurredAt} className="tabular">
-            {moment(occurredAt)}
-          </time>
-          {user && ` · ${user.name}`}
+    <li>
+      <div className="flex min-h-8 items-start justify-between gap-2">
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
+          {clock}
+          <span className="text-[0.9375rem] font-bold text-foreground">{interactionTypeLabel[type]}</span>
+          {user && <span>{user.name}</span>}
         </p>
-        <p className={system ? 'text-sm break-words' : 'mt-1 break-words whitespace-pre-wrap'}>{content}</p>
-        {showOpportunity && opportunity && (
-          <Link
-            to={`/app/oportunidades/${opportunity.id}`}
-            className="mt-1 inline-block max-w-full truncate align-bottom text-sm font-medium text-link hover:underline"
-          >
-            {opportunity.name}
-          </Link>
+        {canChange && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="-mt-2.5 -mr-3 -mb-2 text-muted-foreground sm:-mt-1.5 sm:-mr-2"
+                aria-label="Opções do registro"
+              >
+                <EllipsisVertical />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setEditing(true)}>Editar</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+                Excluir
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
-      {canChange && !system && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" className="-my-1 -mr-2" aria-label="Opções do registro">
-              <EllipsisVertical />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => setEditing(true)}>Editar</DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-              Excluir
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+      <p className="max-w-[65ch] text-base leading-relaxed break-words whitespace-pre-wrap">{content}</p>
+      {showOpportunity && opportunity && (
+        <Link
+          to={`/app/oportunidades/${opportunity.id}`}
+          className="flex max-w-full items-center text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-current max-sm:min-h-11 sm:mt-1.5 sm:w-fit"
+        >
+          <span className="truncate">{opportunity.name}</span>
+        </Link>
       )}
     </li>
   )

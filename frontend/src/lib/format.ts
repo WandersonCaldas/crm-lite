@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, format, formatDistanceToNow, parseISO } from 'date-fns'
+import { differenceInCalendarDays, format, formatDistanceToNow, formatDistanceToNowStrict, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -20,6 +20,9 @@ export const dateShort = (iso: string) => format(parseISO(iso), "d 'de' MMM", { 
 export const time = (iso: string) => format(parseISO(iso), 'HH:mm')
 export const dateTime = (iso: string) => format(parseISO(iso), "dd/MM/yyyy 'às' HH:mm")
 export const ago = (iso: string) => formatDistanceToNow(parseISO(iso), { locale: ptBR, addSuffix: true })
+/** Tempo decorrido sem "cerca de", para colunas e linhas densas: "há 2 meses". */
+export const since = (iso: string) =>
+  formatDistanceToNowStrict(parseISO(iso), { locale: ptBR, addSuffix: true })
 export const monthShort = (month: string) => format(parseISO(`${month}-01`), 'MMM', { locale: ptBR })
 export const monthLong = (month: string) =>
   format(parseISO(`${month}-01`), "MMMM 'de' yyyy", { locale: ptBR })

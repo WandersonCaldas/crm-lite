@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 import { api } from './api'
@@ -104,6 +104,9 @@ export function useItemParam<T extends { id: string }>(resource: string, known?:
     queryKey: [resource, 'item', id],
     queryFn: () => api.get<T>(`/${resource}/${id}`),
     enabled: !!id,
+    // Alimenta um formulário: buscar de novo no meio da edição (ou após excluir) não serve para nada.
+    staleTime: 'static',
+    gcTime: 0,
   })
   const setItem = useCallback(
     (next: string | null) =>
@@ -120,4 +123,18 @@ export function useItemParam<T extends { id: string }>(resource: string, known?:
   )
   const item = id ? (query.data ?? known?.find((entry) => entry.id === id)) : undefined
   return { item, error: id ? query.error : null, setItem }
+}
+
+/** Em faixas com rolagem lateral, traz o filho ativo para o centro sem mexer na rolagem da página. */
+export function useCenteredChild<T extends HTMLElement>(index: number) {
+  const ref = useRef<T>(null)
+  useEffect(() => {
+    const strip = ref.current
+    const child = strip?.children[index]
+    if (!strip || !(child instanceof HTMLElement)) return
+    const { left, width } = child.getBoundingClientRect()
+    const offset = left - strip.getBoundingClientRect().left + strip.scrollLeft
+    strip.scrollTo({ left: offset - (strip.clientWidth - width) / 2, behavior: 'smooth' })
+  }, [index])
+  return ref
 }

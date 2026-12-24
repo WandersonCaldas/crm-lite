@@ -172,17 +172,24 @@ export function Empty({
   title,
   children,
   action,
+  large,
   className,
 }: {
   title: string
   children?: ReactNode
   action?: ReactNode
+  /** Tela inteira vazia: o título vira cartaz e alinha com a página. */
+  large?: boolean
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-col items-start gap-1 px-4 py-8 sm:px-6', className)}>
-      <p className="font-bold">{title}</p>
-      {children && <p className="max-w-prose text-sm text-muted-foreground">{children}</p>}
+    <div
+      className={cn('flex flex-col items-start gap-1 px-4 py-8 sm:px-6', large && 'gap-3 px-0 py-10 sm:px-0 sm:py-14', className)}
+    >
+      <p className={large ? 'poster max-w-xl text-4xl text-balance sm:text-5xl' : 'font-bold'}>{title}</p>
+      {children && (
+        <p className={cn('max-w-prose text-muted-foreground', !large && 'text-sm')}>{children}</p>
+      )}
       {action && <div className="mt-3">{action}</div>}
     </div>
   )
