@@ -20,6 +20,8 @@ public class ApiFixture : IAsyncLifetime
     /// <summary>Cliente autenticado como administrador, quando a instalação já foi configurada.</summary>
     public HttpClient Admin { get; private set; } = null!;
 
+    public IServiceProvider Services => factory.Services;
+
     protected virtual bool RunSetup => true;
     protected virtual bool LoadDemo => false;
     protected virtual Dictionary<string, string> Settings => new() { ["RateLimiting:AuthPermitsPerMinute"] = "10000" };

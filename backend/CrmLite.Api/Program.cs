@@ -33,6 +33,11 @@ builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadReq
 
 var app = builder.Build();
 
+if (PasswordResetCommand.Matches(args))
+{
+    return await PasswordResetCommand.RunAsync(app.Services, args, Console.Out);
+}
+
 app.UseReverseProxy();
 app.UseSecurityHeaders();
 app.UseExceptionHandler();
@@ -55,3 +60,4 @@ app.MapSpaFallback();
 
 await app.MigrateDatabaseAsync();
 await app.RunAsync();
+return 0;
