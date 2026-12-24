@@ -92,7 +92,7 @@ function Detail({ opportunity }: { opportunity: Opportunity }) {
               onClick={() =>
                 confirm({
                   title: 'Excluir esta oportunidade?',
-                  description: 'O histórico dela também sai do sistema. Esta ação não pode ser desfeita.',
+                  description: 'As conversas registradas continuam na página do cliente. Esta ação não pode ser desfeita.',
                   onConfirm: () => remove.mutateAsync(),
                 })
               }

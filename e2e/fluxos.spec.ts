@@ -74,7 +74,7 @@ test('cria e conclui uma tarefa', async ({ page }) => {
   await form.getByLabel('Título').fill(title)
   await form.getByRole('button', { name: 'Salvar tarefa' }).click()
   await expect(page.getByText('Tarefa salva.')).toBeVisible()
-  await page.goto(`/app/tarefas?visao=open&busca=${unique}`)
+  await page.goto(`/app/tarefas?visao=abertas&busca=${unique}`)
   const saved = page.waitForResponse((r) => r.url().includes('/toggle') && r.ok())
   await page.getByRole('checkbox', { name: new RegExp(title) }).click()
   await saved
