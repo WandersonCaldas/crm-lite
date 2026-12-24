@@ -55,7 +55,7 @@ export function ContactPoster({
           </a>
         ) : email ? (
           <a
-            href={`mailto:${email}`}
+            href={`mailto:${encodeURIComponent(email)}`}
             className="poster block rounded-sm py-1 text-3xl break-words outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:text-4xl"
           >
             {email}
@@ -77,7 +77,7 @@ export function ContactPoster({
           </>
         )}
         {email && (
-          <a href={`mailto:${email}`} title={email} className={cn(action, phone ? plain : filled)}>
+          <a href={`mailto:${encodeURIComponent(email)}`} title={email} className={cn(action, phone ? plain : filled)}>
             <Mail aria-hidden className={cn(phone && 'max-sm:hidden')} /> E-mail
           </a>
         )}
@@ -116,7 +116,7 @@ export function ContactIcons({ name, phone, email }: Channels & { name: string }
       )}
       {email && (
         <Button asChild variant="ghost" size="icon">
-          <a href={`mailto:${email}`} aria-label={`E-mail para ${name}`} title={email}>
+          <a href={`mailto:${encodeURIComponent(email)}`} aria-label={`E-mail para ${name}`} title={email}>
             <Mail />
           </a>
         </Button>

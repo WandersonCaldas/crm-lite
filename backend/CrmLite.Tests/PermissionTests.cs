@@ -47,6 +47,25 @@ public class PermissionTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task Only_the_owner_or_an_admin_transfers_a_record()
+    {
+        var (sellerId, _, seller) = await api.CreateSellerAsync();
+        var adminId = (await api.Admin.GetOkAsync("/api/auth/me")).Id();
+        var url = $"/api/customers/{(await api.Admin.PostOkAsync("/api/customers", new { type = "Person", name = "Cliente" })).Id()}";
+
+        var kept = await seller.PutOkAsync(url, new { type = "Person", name = "Sem responsável no corpo" });
+        Assert.Equal(adminId, kept.GetProperty("owner").Id());
+
+        var taken = await seller.PutAsJsonAsync(url, new { type = "Person", name = "Cliente", ownerId = sellerId })
+            .ShouldFailAsync(HttpStatusCode.BadRequest);
+        Assert.True(taken.HasError("ownerId"));
+
+        var given = await api.Admin.PutOkAsync(url, new { type = "Person", name = "Cliente", ownerId = sellerId });
+        Assert.Equal(sellerId, given.GetProperty("owner").Id());
+        await seller.PutOkAsync(url, new { type = "Person", name = "Cliente", ownerId = adminId });
+    }
+
+    [Fact]
     public async Task Interactions_are_edited_only_by_their_author_or_an_admin()
     {
         var (_, _, author) = await api.CreateSellerAsync();

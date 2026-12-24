@@ -50,6 +50,7 @@ public static class SessionCookie
             properties.ExpiresUtc = properties.IssuedUtc + RememberDuration;
         }
 
+        context.RequestServices.GetRequiredService<TrustedDevice>().Remember(context, user);
         return context.SignInAsync(Scheme, new ClaimsPrincipal(identity), properties);
     }
 

@@ -110,7 +110,7 @@ public static class CustomerEndpoints
         customer.Segment = validator.Optional("segment", input.Segment, FieldLimits.ShortText);
         customer.IsActive = input.IsActive ?? customer.IsActive;
         customer.Notes = validator.Optional("notes", input.Notes, FieldLimits.Notes);
-        customer.OwnerId = await db.ResolveOwnerAsync(validator, input.OwnerId, user.GetId(), previousOwnerId, ct);
+        customer.OwnerId = await db.ResolveOwnerAsync(validator, input.OwnerId, user, previousOwnerId, ct);
         validator.ThrowIfInvalid();
 
         if (customer.Document is not null

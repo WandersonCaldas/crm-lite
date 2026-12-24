@@ -11,6 +11,7 @@ namespace CrmLite.Api.Features.Appointments;
 public static class AppointmentEndpoints
 {
     private const int MaxRangeDays = 100;
+    private const int MaxYear = 2100;
 
     public static void MapAppointments(this IEndpointRouteBuilder api)
     {
@@ -27,6 +28,11 @@ public static class AppointmentEndpoints
         [AsParameters] AppointmentFilter filter, CrmDbContext db, AppClock clock, CancellationToken ct)
     {
         var from = (filter.From ?? clock.StartOf(clock.Today)).ToUniversalTime();
+        if (from.Year > MaxYear)
+        {
+            throw ApiException.BadRequest($"Informe um período até o ano {MaxYear}.");
+        }
+
         var to = filter.To?.ToUniversalTime() ?? clock.StartOf(clock.ToLocalDate(from).AddDays(MaxRangeDays));
 
         if (to <= from || (to - from).TotalDays > MaxRangeDays + 1)
@@ -106,7 +112,7 @@ public static class AppointmentEndpoints
             input.StartsAt is null || input.EndsAt is null || input.EndsAt > input.StartsAt,
             "endsAt", "O término deve ser depois do início.");
         appointment.Location = validator.Optional("location", input.Location, FieldLimits.Address);
-        appointment.OwnerId = await db.ResolveOwnerAsync(validator, input.OwnerId, user.GetId(), previousOwnerId, ct);
+        appointment.OwnerId = await db.ResolveOwnerAsync(validator, input.OwnerId, user, previousOwnerId, ct);
 
         var links = await db.ResolveLinksAsync(validator, input.CustomerId, leadId: null, input.OpportunityId, ct);
         appointment.CustomerId = links.CustomerId;

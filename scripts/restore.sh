@@ -21,7 +21,10 @@ fi
 docker compose stop app
 # Uma transação só: se algo falhar, os dados atuais continuam como estavam.
 if docker compose exec -T db pg_restore -U crmlite -d crmlite --clean --if-exists --no-owner --single-transaction < "$file"; then
-  echo "Backup restaurado."
+  # Encerra as sessões que o backup trouxe de volta, inclusive as revogadas depois dele.
+  docker compose exec -T db psql -q -U crmlite -d crmlite -c \
+    'UPDATE "Users" SET "SecurityStamp" = md5(gen_random_uuid()::text)' > /dev/null
+  echo "Backup restaurado. Todos precisam entrar de novo."
 else
   echo "A restauração falhou e os dados anteriores foram mantidos." >&2
   docker compose start app

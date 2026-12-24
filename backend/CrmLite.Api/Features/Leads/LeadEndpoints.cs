@@ -107,7 +107,7 @@ public static class LeadEndpoints
         lead.Source = input.Source ?? LeadSource.Other;
         lead.EstimatedValue = validator.Money("estimatedValue", input.EstimatedValue);
         lead.Notes = validator.Optional("notes", input.Notes, FieldLimits.Notes);
-        lead.OwnerId = await db.ResolveOwnerAsync(validator, input.OwnerId, user.GetId(), previousOwnerId, ct);
+        lead.OwnerId = await db.ResolveOwnerAsync(validator, input.OwnerId, user, previousOwnerId, ct);
         validator.ThrowIfInvalid();
     }
 

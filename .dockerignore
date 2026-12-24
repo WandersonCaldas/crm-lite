@@ -7,4 +7,5 @@
 .github
 docs
 e2e
-.env*
+**/.env*
+backups

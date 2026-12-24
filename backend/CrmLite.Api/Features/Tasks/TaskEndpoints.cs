@@ -106,7 +106,7 @@ public static class TaskEndpoints
         task.DueDate = input.DueDate;
         task.RemindAt = input.RemindAt;
         task.Priority = input.Priority ?? TaskPriority.Normal;
-        task.OwnerId = await db.ResolveOwnerAsync(validator, input.OwnerId, user.GetId(), previousOwnerId, ct);
+        task.OwnerId = await db.ResolveOwnerAsync(validator, input.OwnerId, user, previousOwnerId, ct);
 
         var links = await db.ResolveLinksAsync(validator, input.CustomerId, input.LeadId, input.OpportunityId, ct);
         task.CustomerId = links.CustomerId;

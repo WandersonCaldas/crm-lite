@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Claims;
 using CrmLite.Api.Common;
 using CrmLite.Api.Common.Security;
@@ -15,6 +16,9 @@ public static class AuthEndpoints
     private const int MaxFailedLogins = 5;
     private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
+    // Acima do custo de conferir a senha e registrar a falha, que só ocorre em contas existentes.
+    private static readonly TimeSpan MinFailureTime = TimeSpan.FromMilliseconds(500);
+
     public static void MapAuth(this IEndpointRouteBuilder api)
     {
         var group = api.MapGroup("/auth").WithTags("Autenticação");
@@ -26,21 +30,28 @@ public static class AuthEndpoints
     }
 
     private static async Task<UserMe> Login(
-        LoginInput input, CrmDbContext db, AppClock clock, PasswordService passwords, HttpContext context, CancellationToken ct)
+        LoginInput input, CrmDbContext db, AppClock clock, PasswordService passwords, TrustedDevice device, HttpContext context, CancellationToken ct)
     {
+        var started = Stopwatch.GetTimestamp();
         var email = (input.Email ?? "").Replace("\0", "").Trim().ToLowerInvariant();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
         var passwordMatches = passwords.Verify(user, input.Password);
         var isLocked = user?.LockoutEnd > clock.Now;
 
-        if (user is null || !user.IsActive || isLocked || !passwordMatches)
+        if (user is null || !user.IsActive || !passwordMatches || (isLocked && !device.IsTrusted(context, user)))
         {
             if (user is not null && !isLocked && !passwordMatches)
             {
                 await RegisterFailureAsync(db, user.Id, clock.Now, ct);
             }
 
-            // Mesma resposta em todos os casos, inclusive no bloqueio, para não confirmar que a conta existe.
+            // Mesma resposta e mesmo tempo em todos os casos, inclusive no bloqueio, para não confirmar que a conta existe.
+            var remaining = MinFailureTime - Stopwatch.GetElapsedTime(started);
+            if (remaining > TimeSpan.Zero)
+            {
+                await Task.Delay(remaining, ct);
+            }
+
             throw new ApiException(StatusCodes.Status401Unauthorized, "E-mail ou senha inválidos.");
         }
 

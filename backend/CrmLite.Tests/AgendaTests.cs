@@ -74,6 +74,7 @@ public class AgendaTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Equal(["Vira a noite", "No dia"], found.EnumerateArray().Select(a => a.Text("title")));
 
         await api.Admin.GetAsync($"/api/appointments?from={Encode(day)}&to={Encode(day.AddDays(200))}").ShouldFailAsync(HttpStatusCode.BadRequest);
+        await api.Admin.GetAsync("/api/appointments?from=9999-12-31T00:00:00Z").ShouldFailAsync(HttpStatusCode.BadRequest);
         var problem = await api.Admin.PostAsJsonAsync("/api/appointments", new { title = "X", startsAt = day, endsAt = day })
             .ShouldFailAsync(HttpStatusCode.BadRequest);
         Assert.True(problem.HasError("endsAt"));

@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
+using CrmLite.Api.Common.Security;
 
 namespace CrmLite.Tests;
 
@@ -26,7 +28,7 @@ public class AuthTests(ApiFixture api) : IClassFixture<ApiFixture>
         {
             using var response = await api.CreateClient().PostAsJsonAsync("/api/auth/login",
                 new { email = ApiFixture.AdminEmail, password = ApiFixture.Password, remember });
-            return Assert.Single(response.Headers.GetValues("Set-Cookie"));
+            return Assert.Single(response.Headers.GetValues("Set-Cookie"), c => c.StartsWith("crmlite.session="));
         }
 
         Assert.Contains("expires=", await LoginCookieAsync(remember: true));
@@ -59,6 +61,50 @@ public class AuthTests(ApiFixture api) : IClassFixture<ApiFixture>
             await db.SaveChangesAsync();
         });
         await api.LoginAsync(email);
+    }
+
+    [Fact]
+    public async Task Lockout_caused_by_others_does_not_affect_a_device_already_used()
+    {
+        var (id, email, owner) = await api.CreateSellerAsync();
+        var (_, _, colleague) = await api.CreateSellerAsync();
+        var login = new { email, password = ApiFixture.Password };
+
+        async Task LockAsync()
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                await api.CreateClient().PostAsJsonAsync("/api/auth/login", new { email, password = "senha-errada" })
+                    .ShouldFailAsync(HttpStatusCode.Unauthorized);
+            }
+        }
+
+        await LockAsync();
+        await api.CreateClient().PostAsJsonAsync("/api/auth/login", login).ShouldFailAsync(HttpStatusCode.Unauthorized);
+        await colleague.PostAsJsonAsync("/api/auth/login", login).ShouldFailAsync(HttpStatusCode.Unauthorized);
+        await owner.PostAsJsonAsync("/api/auth/login", new { email, password = "senha-errada" })
+            .ShouldFailAsync(HttpStatusCode.Unauthorized);
+        await owner.PostOkAsync("/api/auth/login", login);
+
+        // Redefinir a senha desfaz a confiança nos aparelhos antigos.
+        await api.Admin.PostAsJsonAsync($"/api/users/{id}/password", new { newPassword = ApiFixture.Password })
+            .ShouldBeAsync(HttpStatusCode.NoContent);
+        await LockAsync();
+        await owner.PostAsJsonAsync("/api/auth/login", login).ShouldFailAsync(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Failed_logins_take_the_same_minimum_time_whether_or_not_the_account_exists()
+    {
+        // Senha acima do limite nem chega a ser conferida: era o caso em que o tempo mais denunciava a conta.
+        var password = new string('a', 200);
+        foreach (var email in new[] { ApiFixture.AdminEmail, "ninguem@x.com" })
+        {
+            var started = Stopwatch.GetTimestamp();
+            await api.CreateClient().PostAsJsonAsync("/api/auth/login", new { email, password })
+                .ShouldFailAsync(HttpStatusCode.Unauthorized);
+            Assert.True(Stopwatch.GetElapsedTime(started) >= TimeSpan.FromMilliseconds(480), email);
+        }
     }
 
     [Fact]
@@ -141,4 +187,12 @@ public class RateLimitTests(RateLimitFixture api) : IClassFixture<RateLimitFixtu
         Assert.Contains(HttpStatusCode.TooManyRequests, statuses);
         await api.Admin.GetOkAsync("/api/auth/me");
     }
+
+    [Theory]
+    [InlineData("2001:db8:1:1::1", "2001:db8:1:1:ffff::9", true)]
+    [InlineData("2001:db8:1:1::1", "2001:db8:1:2::1", false)]
+    [InlineData("::ffff:203.0.113.7", "203.0.113.7", true)]
+    [InlineData("203.0.113.7", "203.0.113.8", false)]
+    public void Ipv6_clients_are_limited_by_network(string first, string second, bool samePartition) =>
+        Assert.Equal(samePartition, ClientPartition.For(IPAddress.Parse(first)) == ClientPartition.For(IPAddress.Parse(second)));
 }

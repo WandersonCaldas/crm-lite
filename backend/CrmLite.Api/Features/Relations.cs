@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using CrmLite.Api.Common;
+using CrmLite.Api.Common.Security;
 using CrmLite.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,19 +13,25 @@ public record Links(Guid? CustomerId, Guid? LeadId, Guid? OpportunityId);
 public static class Relations
 {
     /// <summary>
-    /// Responsável informado ou, na falta dele, o usuário atual. Um responsável desativado só é
-    /// aceito quando já era o do registro.
+    /// Define o responsável. Sem um informado, o registro novo fica com o usuário atual e o existente
+    /// mantém o seu. Como o responsável pode excluir, só ele ou um administrador transfere o registro.
+    /// Um responsável desativado só é aceito quando já era o do registro.
     /// </summary>
     public static async Task<Guid> ResolveOwnerAsync(
-        this CrmDbContext db, Validator validator, Guid? requested, Guid currentUserId, Guid? previousOwnerId, CancellationToken ct)
+        this CrmDbContext db, Validator validator, Guid? requested, ClaimsPrincipal user, Guid? previousOwnerId, CancellationToken ct)
     {
-        if (requested is not { } ownerId || ownerId == currentUserId)
+        var currentUserId = user.GetId();
+        var ownerId = requested ?? previousOwnerId ?? currentUserId;
+        if (ownerId == previousOwnerId)
         {
-            return currentUserId;
+            return ownerId;
         }
 
-        var exists = await db.Users.AnyAsync(u => u.Id == ownerId && (u.IsActive || u.Id == previousOwnerId), ct);
-        validator.Check(exists, "ownerId", "Escolha um responsável ativo.");
+        validator.Check(
+            previousOwnerId is null || previousOwnerId == currentUserId || user.IsAdmin(),
+            "ownerId",
+            "Só o responsável atual ou um administrador pode transferir este registro.");
+        validator.Check(await db.Users.AnyAsync(u => u.Id == ownerId && u.IsActive, ct), "ownerId", "Escolha um responsável ativo.");
         return ownerId;
     }
 

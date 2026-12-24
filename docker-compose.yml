@@ -35,6 +35,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    security_opt:
+      - no-new-privileges:true
     mem_limit: 512m
 
   app:
@@ -64,9 +66,12 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+    read_only: true
+    tmpfs: [/tmp]
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]
+    pids_limit: 256
     mem_limit: 768m
 
 volumes:

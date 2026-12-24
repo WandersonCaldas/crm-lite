@@ -171,7 +171,7 @@ public static class OpportunityEndpoints
         opportunity.ExpectedCloseDate = input.ExpectedCloseDate;
         opportunity.Source = input.Source;
         opportunity.Notes = validator.Optional("notes", input.Notes, FieldLimits.Notes);
-        opportunity.OwnerId = await db.ResolveOwnerAsync(validator, input.OwnerId, user.GetId(), previousOwnerId, ct);
+        opportunity.OwnerId = await db.ResolveOwnerAsync(validator, input.OwnerId, user, previousOwnerId, ct);
 
         opportunity.CustomerId = validator.Required("customerId", input.CustomerId);
         if (input.CustomerId is { } customerId && !await db.Customers.AnyAsync(c => c.Id == customerId, ct))
