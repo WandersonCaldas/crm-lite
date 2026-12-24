@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CrmLite.Api/CrmLite.Api.csproj" />
+  <Project Path="CrmLite.Tests/CrmLite.Tests.csproj" />
+</Solution>

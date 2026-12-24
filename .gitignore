@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+playwright-report/
+test-results/
+# Ambiente
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+.claude/
+.idea/
+.DS_Store
+backups/
+e2e/node_modules/

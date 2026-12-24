@@ -1,0 +1,80 @@
+name: crmlite
+
+services:
+  # Gera a senha do banco na primeira execução. Ela nunca sai do volume "secrets".
+  secrets:
+    image: postgres:17-alpine
+    network_mode: none
+    restart: "no"
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        if [ ! -s /secrets/db_password ]; then
+          umask 077
+          head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' > /secrets/db_password
+        fi
+        chmod 444 /secrets/db_password
+    volumes:
+      - secrets:/secrets
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: crmlite
+      POSTGRES_USER: crmlite
+      POSTGRES_PASSWORD_FILE: /run/crmlite/db_password
+    volumes:
+      - db:/var/lib/postgresql/data
+      - secrets:/run/crmlite:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crmlite -d crmlite"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+
+  app:
+    image: crm-lite:${CRMLITE_VERSION:-1.0.0}
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Por padrão só este computador acessa. Veja docs/producao.md antes de abrir para a rede.
+      - "${CRMLITE_BIND:-127.0.0.1}:${CRMLITE_PORT:-8080}:8080"
+    environment:
+      Database__Host: db
+      Database__Name: crmlite
+      Database__User: crmlite
+      Database__PasswordFile: /run/crmlite/db_password
+      App__TimeZone: ${CRMLITE_TIMEZONE:-America/Sao_Paulo}
+      ReverseProxy__Enabled: ${CRMLITE_BEHIND_PROXY:-false}
+      Scalar__Enabled: ${CRMLITE_API_DOCS:-false}
+    volumes:
+      - keys:/data/keys
+      - secrets:/run/crmlite:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 256
+    mem_limit: 768m
+
+volumes:
+  db:
+  keys:
+  secrets:
