@@ -31,8 +31,9 @@ test('lead vira cliente com oportunidade e a venda é ganha', async ({ page }) =
   await expect(page).toHaveURL(/oportunidades/)
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
 
-  await page.getByRole('button', { name: /ganh/i }).first().click()
-  await expect(page.getByText(/ganha|Vendido/i).first()).toBeVisible()
+  const won = page.waitForResponse((r) => r.url().includes('/move') && r.ok())
+  await page.getByRole('button', { name: 'Marcar ganha' }).click()
+  await won
   await page.goto(`/app/funil?busca=${unique}`)
   await expect(page.getByRole('region', { name: 'Ganho' }).getByText(title)).toBeVisible()
 })
