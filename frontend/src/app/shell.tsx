@@ -82,7 +82,7 @@ export function Shell() {
                 end={to === '/app'}
                 className={({ isActive }) =>
                   cn(
-                    'flex h-11 items-center rounded-t-md px-3 font-semibold transition-colors xl:px-4',
+                    'flex h-14 items-center rounded-t-md px-3 pb-2 font-semibold transition-colors xl:px-4',
                     isActive
                       ? 'bg-background text-foreground dark:bg-brand dark:text-brand-foreground'
                       : 'hover:bg-shell-hover',

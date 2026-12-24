@@ -48,7 +48,7 @@ export default function TodayPage() {
       ) : query.data ? (
         <Content data={query.data} />
       ) : (
-        <div className="grid gap-4" aria-busy="true" aria-label="Carregando">
+        <div className="grid grid-cols-1 gap-4" aria-busy="true" aria-label="Carregando">
           <Skeleton className="h-52" />
           <Skeleton className="h-72" />
         </div>
@@ -65,29 +65,32 @@ function Content({ data }: { data: Dashboard }) {
   const monthName = format(now, 'MMMM', { locale: ptBR })
 
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <section
         aria-label={`Resultado de ${monthName}`}
-        className="flex flex-col justify-between gap-6 rounded-md bg-brand p-5 text-brand-foreground sm:p-6 lg:col-span-7"
+        className="grid gap-x-12 gap-y-7 rounded-md bg-brand p-5 text-brand-foreground sm:p-7 lg:col-span-12 lg:grid-cols-[1fr_1.1fr]"
       >
-        <h2 className="text-lg font-bold">Vendas fechadas em {monthName}</h2>
-        <PosterMoney
-          value={data.wonValueMonth}
-          className="text-[clamp(3.25rem,15vw,5.5rem)] lg:text-[clamp(4rem,7.6vw,6.5rem)]"
-        />
-        <p className="font-medium">
-          {plural(data.wonCountMonth, 'venda', 'vendas')}. {comparison(data)}
-        </p>
+        <div className="flex flex-col justify-between gap-5">
+          <h2 className="text-lg font-bold">Vendas fechadas em {monthName}</h2>
+          <PosterMoney
+            value={data.wonValueMonth}
+            className="text-[clamp(3.25rem,16vw,5.5rem)] lg:text-[clamp(4rem,8.4vw,7rem)]"
+          />
+          <p className="font-medium">
+            {plural(data.wonCountMonth, 'venda', 'vendas')}. {comparison(data)}
+          </p>
+        </div>
+        <MonthBars data={data.wonByMonth} highlight={month} onBrand />
       </section>
 
-      <dl className="grid grid-cols-2 content-between gap-x-6 rounded-md border bg-card px-5 py-2 lg:col-span-5 lg:grid-cols-1">
-        <Figure label="Previsão do funil" hint="Valor em aberto ponderado pela chance de cada etapa">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 px-1 py-3 lg:col-span-12 lg:grid-cols-4 lg:divide-x lg:divide-input/50 lg:py-4">
+        <Figure label="Previsão do funil" hint="ponderada pela chance de cada etapa">
           {money(data.weightedForecast)}
         </Figure>
-        <Figure label="Conversão" hint="Ganhas entre as fechadas nos últimos 90 dias">
+        <Figure label="Conversão" hint="ganhas entre as fechadas em 90 dias">
           {percent(data.conversionRate)}
         </Figure>
-        <Figure label="Ticket médio" hint="Vendas dos últimos 90 dias">
+        <Figure label="Ticket médio" hint="vendas de 90 dias">
           {data.averageTicket === null ? 'sem dados' : money(data.averageTicket)}
         </Figure>
         <Figure label="Leads novos no mês" hint={`${data.newLeadsPrevMonth} no mês passado`}>
@@ -97,7 +100,7 @@ function Content({ data }: { data: Dashboard }) {
 
       <Panel
         title="Para fazer agora"
-        className="lg:col-span-7"
+        className="self-start lg:col-span-7"
         action={<PanelLink to="/app/tarefas">Tarefas</PanelLink>}
       >
         {data.todayAppointments.length + data.todayTasks.length === 0 ? (
@@ -151,88 +154,77 @@ function Content({ data }: { data: Dashboard }) {
         )}
       </Panel>
 
-      <Panel
-        title="Perto de fechar"
-        className="lg:col-span-5"
-        action={<PanelLink to="/app/funil">Funil</PanelLink>}
-      >
-        {data.closingSoon.length === 0 ? (
-          <Empty title="Nenhuma previsão próxima">
-            Informe a previsão de fechamento nas oportunidades para vê-las aqui.
-          </Empty>
-        ) : (
-          <ul className="divide-y">
-            {data.closingSoon.map((item) => (
-              <DealRow
-                key={item.id}
-                id={item.id}
-                title={item.title}
-                value={item.value}
-                detail={
-                  <>
-                    <Tag color={item.stage.color}>{item.stage.name}</Tag>
-                    {item.expectedCloseDate && (
-                      <span className={cn(isPast(item.expectedCloseDate) && 'font-medium text-danger')}>
-                        {isPast(item.expectedCloseDate) ? 'previsão venceu ' : 'previsão '}
-                        {due(item.expectedCloseDate)}
-                      </span>
-                    )}
-                  </>
-                }
-              />
-            ))}
-          </ul>
-        )}
-      </Panel>
+      <div className="grid grid-cols-1 content-start gap-4 lg:col-span-5">
+        <Panel
+          title="Perto de fechar"
+                 action={<PanelLink to="/app/funil">Funil</PanelLink>}
+        >
+          {data.closingSoon.length === 0 ? (
+            <Empty title="Nenhuma previsão próxima">
+              Informe a previsão de fechamento nas oportunidades para vê-las aqui.
+            </Empty>
+          ) : (
+            <ul className="divide-y">
+              {data.closingSoon.map((item) => (
+                <DealRow
+                  key={item.id}
+                  id={item.id}
+                  title={item.title}
+                  value={item.value}
+                  detail={
+                    <>
+                      <Tag color={item.stage.color}>{item.stage.name}</Tag>
+                      {item.expectedCloseDate && (
+                        <span className={cn(isPast(item.expectedCloseDate) && 'font-medium text-danger')}>
+                          {isPast(item.expectedCloseDate) ? 'previsão venceu ' : 'previsão '}
+                          {due(item.expectedCloseDate)}
+                        </span>
+                      )}
+                    </>
+                  }
+                />
+              ))}
+            </ul>
+          )}
+        </Panel>
 
-      <Panel
-        className="lg:col-span-12"
-        title={
-          <>
-            Em aberto no funil: <span className="tabular">{money(data.openValue)}</span>
-          </>
-        }
-        action={
-          <span className="text-sm text-muted-foreground">{plural(data.openCount, 'negócio', 'negócios')}</span>
-        }
-      >
-        <div className="p-4">
-          <FunnelBand funnel={data.funnel} />
-        </div>
-      </Panel>
+        <Panel title="Negócios parados">
+          {data.stale.length === 0 ? (
+            <Empty title="Nada esquecido">Todo negócio em aberto teve movimento nos últimos 14 dias.</Empty>
+          ) : (
+            <ul className="divide-y">
+              {data.stale.map((item) => (
+                <DealRow
+                  key={item.id}
+                  id={item.id}
+                  title={item.title}
+                  value={item.value}
+                  detail={
+                    <>
+                      <span>{item.customer.name}</span>
+                      <span className="text-warning">{item.daysIdle} dias sem contato</span>
+                    </>
+                  }
+                />
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
 
-      <Panel
-        title="Vendas nos últimos 12 meses"
-        className="lg:col-span-7"
-        action={<PanelLink to="/app/relatorios">Relatórios</PanelLink>}
-      >
-        <div className="p-4">
-          <MonthBars data={data.wonByMonth} highlight={month} />
-        </div>
-      </Panel>
-
-      <Panel title="Negócios parados" className="lg:col-span-5">
-        {data.stale.length === 0 ? (
-          <Empty title="Nada esquecido">Todo negócio em aberto teve movimento nos últimos 14 dias.</Empty>
-        ) : (
-          <ul className="divide-y">
-            {data.stale.map((item) => (
-              <DealRow
-                key={item.id}
-                id={item.id}
-                title={item.title}
-                value={item.value}
-                detail={
-                  <>
-                    <span>{item.customer.name}</span>
-                    <span className="text-warning">{item.daysIdle} dias sem contato</span>
-                  </>
-                }
-              />
-            ))}
-          </ul>
-        )}
-      </Panel>
+      <section className="px-1 pt-4 pb-3 lg:col-span-12">
+        <h2 className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
+          <span className="text-lg font-bold">Em aberto no funil</span>
+          <span className="tabular font-semibold">
+            {money(data.openValue)}
+            <span className="font-normal text-muted-foreground">
+              {' '}
+              em {plural(data.openCount, 'negócio', 'negócios')}
+            </span>
+          </span>
+        </h2>
+        <FunnelBand funnel={data.funnel} />
+      </section>
 
       <Panel title="Últimas interações" className="lg:col-span-12">
         {data.recentInteractions.length === 0 ? (
@@ -248,7 +240,7 @@ function Content({ data }: { data: Dashboard }) {
                   ? { to: `/app/clientes/${item.customer.id}`, name: item.customer.name }
                   : item.lead && { to: `/app/leads/${item.lead.id}`, name: item.lead.name }
               return (
-                <li key={item.id} className="border-b px-4 py-3 last:border-b-0 lg:px-0">
+                <li key={item.id} className="border-b px-4 py-3 last:border-b-0 lg:px-0 lg:nth-last-2:border-b-0">
                   <p className="flex flex-wrap items-baseline gap-x-2">
                     {target && (
                       <Link to={target.to} className="font-semibold hover:underline">
@@ -289,12 +281,12 @@ function comparison({ wonValueMonth, wonValuePrevMonth }: Dashboard) {
 
 function Figure({ label, hint, children }: { label: string; hint: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col justify-between gap-1 py-3 not-last:lg:border-b lg:flex-row lg:items-center">
-      <dt>
-        <span className="block font-semibold">{label}</span>
-        <span className="block text-sm text-muted-foreground max-lg:hidden">{hint}</span>
+    <div className="flex flex-col-reverse justify-end gap-1 not-first:lg:pl-6">
+      <dt className="text-sm">
+        <span className="font-semibold">{label}</span>
+        <span className="block text-muted-foreground">{hint}</span>
       </dt>
-      <dd className="poster tabular text-[1.75rem] whitespace-nowrap">{children}</dd>
+      <dd className="poster tabular text-[1.875rem] whitespace-nowrap sm:text-[2.125rem]">{children}</dd>
     </div>
   )
 }

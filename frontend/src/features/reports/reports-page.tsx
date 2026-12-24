@@ -128,7 +128,7 @@ function Report({ data }: { data: SalesReport }) {
     )
 
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <Panel className="lg:col-span-12">
         <div className="grid gap-x-10 gap-y-5 p-5 lg:grid-cols-[auto_1fr] lg:items-center">
           <div>
@@ -178,9 +178,9 @@ function Report({ data }: { data: SalesReport }) {
             rows={data.lostReasons.map((item) => ({
               key: item.reason,
               label: item.reason,
-              amount: item.count,
-              value: plural(item.count, 'perda', 'perdas'),
-              note: money(item.value),
+              amount: item.value,
+              value: money(item.value),
+              note: plural(item.count, 'perda', 'perdas'),
             }))}
           />
         )}
@@ -238,7 +238,12 @@ function Report({ data }: { data: SalesReport }) {
               label: sourceLabel[item.source],
               amount: item.leads,
               value: plural(item.leads, 'lead', 'leads'),
-              note: `${plural(item.converted, 'convertido', 'convertidos')}, ${money(item.wonValue)} em vendas`,
+              note: [
+                item.converted > 0 && plural(item.converted, 'convertido', 'convertidos'),
+                item.wonValue > 0 ? `${money(item.wonValue)} em vendas` : 'nenhuma venda',
+              ]
+                .filter(Boolean)
+                .join(', '),
             }))}
           />
         )}

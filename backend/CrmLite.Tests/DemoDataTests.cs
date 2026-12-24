@@ -23,7 +23,7 @@ public class DemoDataTests(DemoFixture api) : IClassFixture<DemoFixture>
         Assert.Equal(5, await db.Users.CountAsync());
         Assert.Equal(28, await db.Customers.CountAsync());
         Assert.Equal(35, await db.Leads.CountAsync());
-        Assert.Equal(45, await db.Opportunities.CountAsync());
+        Assert.Equal(69, await db.Opportunities.CountAsync());
 
         Assert.All(await db.Customers.Select(c => c.Document!).ToListAsync(), d => Assert.True(BrazilianDocument.IsValid(d), d));
         Assert.All(await db.Interactions.Select(i => i.OccurredAt).ToListAsync(), d => Assert.True(d <= now));

@@ -16,8 +16,9 @@ internal class DemoData(AppClock clock, PasswordService passwords, User admin, L
     private static readonly int[] OpenPerStage = [7, 6, 6, 5];
 
     // Meses atrás em que cada negócio fechou; o mês atual e os recentes concentram mais vendas.
-    private static readonly int[] WonMonthsAgo = [0, 0, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-    private static readonly int[] LostMonthsAgo = [0, 1, 2, 4, 6, 8, 10];
+    private static readonly int[] WonMonthsAgo =
+        [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11, 11];
+    private static readonly int[] LostMonthsAgo = [0, 0, 1, 1, 2, 3, 4, 5, 6, 7, 8, 10];
 
     private static readonly TimeOnly[] AppointmentSlots = [new(9, 0), new(11, 0), new(14, 0), new(16, 0)];
 
