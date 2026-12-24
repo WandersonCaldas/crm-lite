@@ -17,6 +17,7 @@ test-results/
 *.pfx
 *.pem
 .claude/
+CLAUDE.md
 .idea/
 .DS_Store
 backups/
