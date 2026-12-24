@@ -10,10 +10,10 @@ Retomada rápida. Branch de trabalho: `develop`; `main` recebe a 1.0.0 por PR ap
 - Todo o desenvolvimento roda em contêineres; nada instalado no host.
 
 ## Etapas
-- [ ] Backend, testes e dados demo
+- [x] Backend, testes e dados demo
 - [ ] Telas do CRM
 - [ ] Validação visual (360/768/1280, claro e escuro)
-- [ ] Landing com capturas reais
+- [x] Landing com capturas reais
 - [ ] E2E, revisão de segurança
 - [ ] Documentação e instalação limpa
 - [ ] PR da 1.0.0 para aprovação (release só depois do aval)
