@@ -20,3 +20,4 @@ test-results/
 .idea/
 .DS_Store
 backups/
+e2e/node_modules/

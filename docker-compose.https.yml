@@ -1,0 +1,23 @@
+# Coloca o CRM atrás de HTTPS com certificado automático (Let's Encrypt).
+# Como usar: docs/producao.md
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    command: caddy reverse-proxy --from ${CRMLITE_DOMAIN:?Defina CRMLITE_DOMAIN no arquivo .env} --to app:8080
+    ports:
+      - "${CRMLITE_HTTP_PORT:-80}:80"
+      - "${CRMLITE_HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy:/data
+    mem_limit: 128m
+
+  app:
+    environment:
+      ReverseProxy__Enabled: "true"
+
+volumes:
+  caddy:
