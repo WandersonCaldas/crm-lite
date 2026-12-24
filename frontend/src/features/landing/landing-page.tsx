@@ -149,16 +149,19 @@ function Shot({
   eager?: boolean
 }) {
   return (
-    <img
-      src={src}
-      alt={alt}
-      width={1440}
-      height={900}
-      loading={eager ? 'eager' : 'lazy'}
-      fetchPriority={eager ? 'high' : 'auto'}
-      decoding="async"
-      className={cn('h-auto w-full rounded-md border-2 border-[#17181c] dark:border-border', className)}
-    />
+    // No celular mostra um recorte ampliado: a tela inteira de desktop ficaria ilegível.
+    <div className={cn('overflow-hidden rounded-md border-2 border-[#17181c] dark:border-border', className)}>
+      <img
+        src={src}
+        alt={alt}
+        width={1440}
+        height={900}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : 'auto'}
+        decoding="async"
+        className="h-auto w-full max-sm:w-[190%] max-sm:max-w-none"
+      />
+    </div>
   )
 }
 
@@ -203,12 +206,17 @@ function Step({
   children: ReactNode
 }) {
   return (
-    <article className="mt-14 grid items-center gap-x-12 gap-y-5 sm:mt-20 lg:grid-cols-[1fr_1.9fr]">
+    <article
+      className={cn(
+        'mt-14 grid grid-cols-1 items-center gap-x-12 gap-y-5 sm:mt-20',
+        flip ? 'lg:grid-cols-[1.9fr_1fr]' : 'lg:grid-cols-[1fr_1.9fr]',
+      )}
+    >
       <div className={cn(flip && 'lg:order-last')}>
         <h3 className="poster text-[clamp(1.875rem,3.4vw,2.75rem)] text-balance">{title}</h3>
         <p className="mt-4 text-[1.0625rem] leading-relaxed text-muted-foreground">{children}</p>
       </div>
-      <Shot src={image} alt={alt} className={cn(flip ? 'lg:-ml-[8vw] lg:w-[calc(100%+8vw)]' : 'lg:w-[calc(100%+8vw)]', 'lg:max-w-none')} />
+      <Shot src={image} alt={alt} className={flip ? 'lg:-ml-[8vw]' : 'lg:-mr-[8vw]'} />
     </article>
   )
 }
@@ -310,7 +318,7 @@ function Install() {
   }
   return (
     <section id="instalar" className="mt-20 scroll-mt-0 bg-brand py-14 text-brand-foreground sm:mt-28 sm:py-20">
-      <div className={cn(container, 'grid items-start gap-x-12 gap-y-8 lg:grid-cols-[1fr_1.35fr]')}>
+      <div className={cn(container, 'grid grid-cols-1 items-start gap-x-12 gap-y-8 lg:grid-cols-[1fr_1.35fr]')}>
         <div>
           <h2 className={heading}>Três comandos e está no ar</h2>
           <p className="mt-4 text-[1.0625rem] leading-relaxed font-medium">
