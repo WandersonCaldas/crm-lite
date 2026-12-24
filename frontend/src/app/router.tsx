@@ -1,11 +1,10 @@
 import { lazy, useEffect } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { createBrowserRouter, Navigate, Outlet, useLocation, useRouteError } from 'react-router'
 import { LogoMark } from '@/components/logo'
 import { LoadError, Page } from '@/components/page'
 import { Button } from '@/components/ui/button'
-import { api, ApiError } from '@/lib/api'
-import { queryClient, useMe } from '@/lib/query'
+import { ApiError } from '@/lib/api'
+import { queryClient, useMe, useSetup } from '@/lib/query'
 import { Shell } from './shell'
 
 const Landing = lazy(() => import('@/features/landing/landing-page'))
@@ -36,11 +35,7 @@ function RequireSession() {
   const location = useLocation()
   const me = useMe()
   const unauthorized = me.error instanceof ApiError && me.error.status === 401
-  const setup = useQuery({
-    queryKey: ['setup'],
-    queryFn: () => api.get<{ needsSetup: boolean }>('/setup'),
-    enabled: unauthorized,
-  })
+  const setup = useSetup(unauthorized)
 
   useEffect(() => {
     const onUnauthorized = () => queryClient.resetQueries({ queryKey: ['me'] })

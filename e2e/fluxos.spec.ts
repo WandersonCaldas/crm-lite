@@ -91,6 +91,34 @@ test('agenda um compromisso', async ({ page }) => {
   await expect(page.getByText(`Visita ${unique}`).first()).toBeVisible()
 })
 
+test('logo da empresa aparece no topo e na entrada e pode ser removida', async ({ page, browser, baseURL }) => {
+  await page.goto('/app/configuracoes?aba=empresa')
+  const image = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 900, height: 300 })
+    canvas.getContext('2d')!.fillRect(100, 100, 700, 100)
+    return canvas.toDataURL().split(',')[1]
+  })
+  await page.getByLabel('Arquivo da logo').setInputFiles({
+    name: 'logo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(image, 'base64'),
+  })
+  await expect(page.getByText('Logo salva.')).toBeVisible()
+  const logo = page.getByRole('banner').getByRole('img', { name: 'Logo da empresa' })
+  await expect(logo).toBeVisible()
+  expect(await logo.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([640, 91])
+
+  const visitor = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+  const login = await visitor.newPage()
+  await login.goto('/login')
+  await expect(login.getByRole('img', { name: 'Logo da empresa' })).toBeVisible()
+  await visitor.close()
+
+  await page.getByRole('button', { name: 'Remover' }).click()
+  await expect(page.getByText('Logo removida.')).toBeVisible()
+  await expect(logo).toHaveCount(0)
+})
+
 test('busca geral, relatório e exportação', async ({ page }) => {
   await page.goto('/app')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

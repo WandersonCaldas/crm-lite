@@ -17,6 +17,7 @@ public static class CompanyEndpoints
         var group = api.MapGroup("/company").WithTags("Empresa");
         group.MapGet("", Get);
         group.MapPut("", Update).RequireAuthorization(SecuritySetup.AdminPolicy);
+        group.MapLogo();
     }
 
     private static async Task<CompanyData> Get(CrmDbContext db, CancellationToken ct) =>

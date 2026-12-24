@@ -7,7 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CrmLite.Api.Features.Setup;
 
-public record SetupStatus(bool NeedsSetup);
+/// <summary>O que as telas precisam saber antes do login.</summary>
+public record SetupStatus(bool NeedsSetup, string? LogoVersion);
 
 public record SetupInput(string? CompanyName, string? Name, string? Email, string? Password, bool LoadDemo);
 
@@ -22,7 +23,7 @@ public static class SetupEndpoints
     }
 
     private static async Task<SetupStatus> GetStatus(CrmDbContext db, CancellationToken ct) =>
-        new(!await db.Users.AnyAsync(ct));
+        new(!await db.Users.AnyAsync(ct), await db.CompanyLogo.Select(l => l.Version).SingleOrDefaultAsync(ct));
 
     private static async Task<UserMe> Run(
         SetupInput input, CrmDbContext db, AppClock clock, PasswordService passwords, HttpContext context, CancellationToken ct)

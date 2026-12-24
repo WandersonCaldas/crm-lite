@@ -29,6 +29,15 @@ export function useMe() {
   return useQuery({ queryKey: ['me'], queryFn: () => api.get<Me>('/auth/me'), staleTime: 5 * 60_000 })
 }
 
+/** Situação da instalação e versão da logo da empresa, disponíveis antes do login. */
+export function useSetup(enabled = true) {
+  return useQuery({
+    queryKey: ['setup'],
+    queryFn: () => api.get<{ needsSetup: boolean; logoVersion: string | null }>('/setup'),
+    enabled,
+  })
+}
+
 export function useUserOptions() {
   return useQuery({
     queryKey: ['users', 'options'],

@@ -2,6 +2,16 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-24
+
+### Adicionado
+
+- Logo da empresa no topo do CRM e na tela de entrada, enviada em **Configurações > Empresa**.
+
+### Corrigido
+
+- Faixa amarela alta demais na tela de entrada do celular.
+
 ## [1.0.0] - 2026-12-24
 
 Primeira versão.

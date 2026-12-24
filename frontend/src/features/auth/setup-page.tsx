@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router'
 import { applyServerErrors, TextField } from '@/components/form'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { api } from '@/lib/api'
-import { queryClient } from '@/lib/query'
+import { queryClient, useSetup } from '@/lib/query'
 import type { Me } from '@/lib/types'
 import { AuthLayout, FormError } from './auth-layout'
 import { passwordRules } from './password'
@@ -19,10 +19,7 @@ export default function SetupPage() {
   const [loadDemo, setLoadDemo] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const form = useForm<Values>({ defaultValues: { companyName: '', name: '', email: '', password: '' } })
-  const status = useQuery({
-    queryKey: ['setup'],
-    queryFn: () => api.get<{ needsSetup: boolean }>('/setup'),
-  })
+  const status = useSetup()
   const setup = useMutation({
     meta: { silent: true },
     mutationFn: (values: Values) => api.post<Me>('/setup', { ...values, loadDemo }),

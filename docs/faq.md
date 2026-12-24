@@ -49,9 +49,9 @@ Sim. Ele usa ponto e vírgula e vírgula decimal, o padrão do Excel em portugu�
 Sim, a mesma que a interface usa. Defina `CRMLITE_API_DOCS=true` no `.env`, rode `docker compose up -d` e abra <http://localhost:8080/scalar>.
 
 **Como desinstalo?**
-Faça um [backup](backup.md) se quiser guardar os dados. Depois, dentro da pasta `crm-lite`, rode os comandos abaixo e apague a pasta. O primeiro remove **todos os dados**, sem volta. O segundo remove o programa: troque `1.0.0` pela versão instalada, que aparece em `docker image ls crm-lite`.
+Faça um [backup](backup.md) se quiser guardar os dados. Depois, dentro da pasta `crm-lite`, rode os comandos abaixo e apague a pasta. O primeiro remove **todos os dados**, sem volta. O segundo remove o programa: troque `1.1.0` pela versão instalada, que aparece em `docker image ls crm-lite`.
 
 ```bash
 docker compose down -v
-docker image rm crm-lite:1.0.0
+docker image rm crm-lite:1.1.0
 ```

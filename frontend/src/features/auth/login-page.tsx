@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { TextField } from '@/components/form'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { api } from '@/lib/api'
-import { queryClient } from '@/lib/query'
+import { queryClient, useSetup } from '@/lib/query'
 import type { Me } from '@/lib/types'
 import { AuthLayout, FormError } from './auth-layout'
 
@@ -18,10 +18,7 @@ export default function LoginPage() {
   const from = (location.state as { from?: string } | null)?.from ?? '/app'
   const [remember, setRemember] = useState(false)
   const { control, handleSubmit } = useForm<Values>({ defaultValues: { email: '', password: '' } })
-  const setup = useQuery({
-    queryKey: ['setup'],
-    queryFn: () => api.get<{ needsSetup: boolean }>('/setup'),
-  })
+  const setup = useSetup()
   const login = useMutation({
     meta: { silent: true },
     mutationFn: (values: Values) => api.post<Me>('/auth/login', { ...values, remember }),

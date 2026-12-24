@@ -8,6 +8,7 @@ public class CrmDbContext(DbContextOptions<CrmDbContext> options, TimeProvider t
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<CompanyProfile> Company => Set<CompanyProfile>();
+    public DbSet<CompanyLogo> CompanyLogo => Set<CompanyLogo>();
     public DbSet<Stage> Stages => Set<Stage>();
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Contact> Contacts => Set<Contact>();
@@ -65,6 +66,15 @@ public class CrmDbContext(DbContextOptions<CrmDbContext> options, TimeProvider t
             company.Property(c => c.Address).HasMaxLength(FieldLimits.Address);
             company.Property(c => c.City).HasMaxLength(FieldLimits.ShortText);
             company.Property(c => c.State).HasMaxLength(FieldLimits.State);
+        });
+
+        model.Entity<CompanyLogo>(logo =>
+        {
+            logo.ToTable("CompanyLogo", table =>
+                table.HasCheckConstraint("CK_CompanyLogo_Singleton", $"\"Id\" = {CompanyProfile.SingletonId}"));
+            logo.Property(l => l.Id).ValueGeneratedNever();
+            logo.Property(l => l.ContentType).HasMaxLength(20);
+            logo.Property(l => l.Version).HasMaxLength(16);
         });
 
         model.Entity<Stage>(stage =>
@@ -195,4 +205,5 @@ public enum AdvisoryLock : long
     Setup = 7_301,
     Users = 7_302,
     Pipeline = 7_303,
+    Logo = 7_304,
 }

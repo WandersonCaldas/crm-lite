@@ -11,6 +11,7 @@ import { document, phone } from '@/lib/format'
 import { states } from '@/lib/labels'
 import { queryClient } from '@/lib/query'
 import type { Company } from '@/lib/types'
+import { LogoPanel } from './logo-panel'
 
 export function CompanyTab() {
   const query = useQuery({ queryKey: ['company'], queryFn: () => api.get<Company>('/company') })
@@ -21,7 +22,12 @@ export function CompanyTab() {
         <ListSkeleton rows={4} />
       </Panel>
     )
-  return <CompanyForm company={query.data} />
+  return (
+    <div className="grid max-w-3xl gap-4">
+      <LogoPanel />
+      <CompanyForm company={query.data} />
+    </div>
+  )
 }
 
 function CompanyForm({ company }: { company: Company }) {
@@ -45,7 +51,7 @@ function CompanyForm({ company }: { company: Company }) {
   })
   const { control } = form
   return (
-    <Panel title="Dados da empresa" className="max-w-3xl">
+    <Panel title="Dados da empresa">
       <form
         noValidate
         className="grid gap-4 p-4 sm:grid-cols-6 sm:p-5"

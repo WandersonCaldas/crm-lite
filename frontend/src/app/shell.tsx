@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import { Logo } from '@/components/logo'
+import { BrandLogo } from '@/components/logo'
 import { Avatar } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import {
@@ -72,7 +72,7 @@ export function Shell() {
       <header className="sticky top-0 z-30 bg-shell pt-[env(safe-area-inset-top)] text-shell-foreground dark:border-b">
         <div className="flex h-14 items-center gap-2 pr-2 pl-4 sm:px-6 lg:h-16">
           <Link to="/app" aria-label="CRM Lite, início" className="mr-auto rounded-sm lg:mr-6">
-            <Logo />
+            <BrandLogo />
           </Link>
           <nav aria-label="Principal" className="mr-auto hidden h-full items-end gap-0.5 lg:flex">
             {nav.map(({ to, label }) => (

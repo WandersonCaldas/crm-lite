@@ -125,9 +125,15 @@ Fica no menu com as suas iniciais. Uma etapa só pode ser excluída quando não 
 | Aba | Quem vê | Para que serve |
 | --- | --- | --- |
 | Seu perfil | Todos | Nome, e-mail, telefone e senha |
-| Empresa | Administradores | Dados da empresa |
+| Empresa | Administradores | Logo e dados da empresa |
 | Equipe | Administradores | Criar usuários, definir senhas (ícone de chave) e desativar acessos |
 | Etapas do funil | Administradores | Nome, cor, ordem e chance de cada etapa |
+
+### Logo da empresa
+
+Em **Empresa**, clique em **Enviar logo** e escolha uma imagem PNG, JPG ou WebP de até 15 MB. As margens vazias são recortadas, o tamanho é ajustado, e ela passa a aparecer no topo do CRM e na tela de entrada, sempre sobre fundo branco. Logos na horizontal ficam mais legíveis. Se a sua for toda branca, envie uma versão colorida ou escura. **Remover** volta para a marca do CRM Lite.
+
+Quem abre a tela de entrada vê a logo antes de fazer login. O ícone do aplicativo instalado e a página de apresentação continuam com a marca do CRM Lite.
 
 ### O que cada perfil pode fazer
 

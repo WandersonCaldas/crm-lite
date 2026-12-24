@@ -29,6 +29,7 @@ export function toQuery(params: Params = {}) {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const file = body instanceof Blob
   let response: Response
   try {
     response = await fetch(`/api${path}`, {
@@ -37,9 +38,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       headers: {
         Accept: 'application/json',
         ...(method !== 'GET' && { 'X-CRM': '1' }),
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(body !== undefined && { 'Content-Type': file ? body.type : 'application/json' }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || file ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, 'Sem conexão com o servidor. Verifique a rede e tente de novo.')

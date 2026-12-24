@@ -27,7 +27,9 @@ public static class SecurityHeaders
             headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=(), payment=(), usb=()";
             headers["Cross-Origin-Opener-Policy"] = "same-origin";
 
-            if (path.StartsWithSegments("/api") || path.StartsWithSegments("/health"))
+            // Só a logo define um cache próprio.
+            if ((path.StartsWithSegments("/api") || path.StartsWithSegments("/health"))
+                && (headers.CacheControl.Count == 0 || context.Response.StatusCode >= 400))
             {
                 headers.CacheControl = "no-store";
             }

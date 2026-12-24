@@ -55,6 +55,7 @@ As imagens são do sistema em funcionamento, com os dados fictícios de demonstr
 - **Histórico:** ligações, reuniões, mensagens e anotações por cliente, lead e oportunidade.
 - **Relatórios:** vendas, conversão, ticket médio, origem dos leads, motivos de perda e desempenho da equipe, com exportação em CSV.
 - **Equipe:** administradores e vendedores, sem limite de usuários.
+- **Sua marca:** a logo da empresa no topo do CRM e na tela de entrada.
 - **Em qualquer tela:** celular, tablet e computador, temas claro e escuro e instalação como aplicativo (PWA).
 
 O CRM Lite **não** emite nota fiscal, não controla estoque, não envia mensagens por você e atende uma empresa por instalação.

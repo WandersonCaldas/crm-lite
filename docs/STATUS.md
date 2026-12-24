@@ -1,6 +1,6 @@
 # Status do desenvolvimento
 
-Versão 1.0.0 publicada em 24/12/2026. A `main` é a única branch permanente.
+Versão 1.1.0, de 24/12/2026, com logo da empresa. A `main` é a única branch permanente.
 
 ## Decisões
 
