@@ -52,7 +52,7 @@ As imagens são do sistema em funcionamento, com os dados fictícios de demonstr
 - **Funil Kanban:** etapas, cores e chance de fechamento configuráveis, com motivo registrado nas perdas.
 - **Agenda:** semana, mês e lista, com filtro por responsável.
 - **Tarefas e lembretes:** prazo, prioridade e avisos dentro do CRM.
-- **Histórico:** ligações, visitas, mensagens e anotações por cliente, lead e oportunidade.
+- **Histórico:** ligações, reuniões, mensagens e anotações por cliente, lead e oportunidade.
 - **Relatórios:** vendas, conversão, ticket médio, origem dos leads, motivos de perda e desempenho da equipe, com exportação em CSV.
 - **Equipe:** administradores e vendedores, sem limite de usuários.
 - **Em qualquer tela:** celular, tablet e computador, temas claro e escuro e instalação como aplicativo (PWA).

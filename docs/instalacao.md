@@ -10,7 +10,7 @@ Ao final deste guia o CRM Lite estará funcionando no seu computador, em `http:/
 - **Docker**, que executa o CRM em um ambiente isolado:
   - Windows e macOS: instale o [Docker Desktop](https://docs.docker.com/desktop/) e deixe-o aberto.
   - Linux: instale o [Docker Engine](https://docs.docker.com/engine/install/) com o plugin Compose.
-- **Git**, que baixa o projeto: [git-scm.com](https://git-scm.com/downloads). Sem Git, use **Code > Download ZIP** na [página do projeto](https://github.com/WandersonCaldas/crm-lite) e extraia o arquivo.
+- **Git**, que baixa o projeto: [git-scm.com](https://git-scm.com/downloads). No Windows, ele também traz o **Git Bash**, usado para restaurar backups.
 
 Para conferir o Docker, abra o terminal (no Windows, o PowerShell) e digite:
 
@@ -22,11 +22,15 @@ Deve aparecer um número de versão, a partir de 2.20.
 
 ## Instalar
 
+No terminal, rode um comando por vez. Eles criam a pasta `crm-lite`, com o sistema dentro:
+
 ```bash
 git clone https://github.com/WandersonCaldas/crm-lite.git
 cd crm-lite
 docker compose up -d
 ```
+
+Preferiu não usar o Git? Use **Code > Download ZIP** na [página do projeto](https://github.com/WandersonCaldas/crm-lite), extraia o arquivo, abra o terminal na pasta que contém o `docker-compose.yml` e rode só o último comando.
 
 A primeira vez leva alguns minutos, porque o Docker baixa e monta tudo. Para acompanhar:
 
@@ -34,13 +38,15 @@ A primeira vez leva alguns minutos, porque o Docker baixa e monta tudo. Para aco
 docker compose ps
 ```
 
-Está pronto quando `app` e `db` aparecem como `healthy`. O serviço `secrets` não aparece na lista: ele só cria a senha do banco e encerra.
+Está pronto quando `app` e `db` aparecem como `healthy`. Se `app` ainda estiver em `starting`, espere alguns segundos e repita. O serviço `secrets` não aparece na lista: ele só cria a senha do banco e encerra.
+
+Todos os comandos `docker compose` deste manual são executados dentro da pasta `crm-lite`. Ao abrir um terminal novo, volte a ela com `cd crm-lite` (no ZIP, a pasta se chama `crm-lite-main`).
 
 ## Primeiro acesso
 
 1. Abra <http://localhost:8080/app> no navegador.
 2. Informe o nome da empresa, seu nome, e-mail e uma senha com pelo menos 10 caracteres. Essa será a conta de **administrador**.
-3. Se quiser conhecer o sistema antes, marque **Carregar dados de demonstração**. Clientes, vendas e agenda serão fictícios. **Para uso real, deixe desmarcado.**
+3. Se quiser conhecer o sistema antes, marque **Carregar dados de demonstração**. Clientes, vendas, agenda e vendedores serão fictícios. **Para uso real, deixe desmarcado.**
 4. Clique em **Criar conta e começar**.
 
 > Faça o primeiro acesso logo depois de instalar. Enquanto não existe administrador, quem abrir o endereço primeiro cria a conta.
@@ -49,7 +55,7 @@ Depois, em **Configurações** (no menu com as suas iniciais), complete os dados
 
 ### Sair da demonstração
 
-Os dados fictícios não se misturam com uma instalação de verdade: para começar do zero, apague tudo e suba de novo.
+Não há botão para remover só os dados fictícios. Para começar do zero, apague tudo, ligue de novo e refaça o primeiro acesso:
 
 ```bash
 docker compose down -v
@@ -65,6 +71,8 @@ Tudo funciona sem configurar nada. Para mudar algo, copie o arquivo de exemplo e
 ```bash
 cp .env.example .env
 ```
+
+Abra a cópia em um editor de texto: `notepad .env` no Windows, `open -e .env` no macOS ou `nano .env` no Linux.
 
 | Opção | Padrão | Para que serve |
 | --- | --- | --- |
@@ -101,7 +109,7 @@ Em celulares é preciso ter HTTPS. Veja [Produção](producao.md).
 
 | Sintoma | O que fazer |
 | --- | --- |
-| `port is already allocated` | Outro programa usa a porta. Defina `CRMLITE_PORT=8090` no `.env` e rode `docker compose up -d`. |
+| `port is already allocated` | Outro programa usa a porta. Defina `CRMLITE_PORT=8090` no `.env` (veja [Configuração](#configuração)), rode `docker compose up -d` e abra `http://localhost:8090/app`. |
 | `Cannot connect to the Docker daemon` | O Docker não está aberto. Abra o Docker Desktop ou, no Linux, rode `sudo systemctl start docker`. |
 | `permission denied` no Linux | Seu usuário não está no grupo do Docker. Veja o [guia oficial](https://docs.docker.com/engine/install/linux-postinstall/). |
 | A página não abre | Rode `docker compose ps`. Se `app` não estiver `healthy`, veja `docker compose logs app`. |

@@ -15,7 +15,7 @@ Por padrão, só o computador onde o CRM foi instalado consegue abri-lo. Este gu
    ssh -L 8080:127.0.0.1:8080 usuario@ip-do-servidor
    ```
 
-2. No servidor, crie o arquivo `.env` na pasta `crm-lite` com o seu domínio:
+2. No servidor, dentro da pasta `crm-lite`, rode `nano .env` e inclua as linhas abaixo com o seu domínio. Para salvar e sair, tecle `Ctrl` + `O`, **Enter** e `Ctrl` + `X`.
 
    ```ini
    CRMLITE_DOMAIN=crm.suaempresa.com.br
@@ -53,7 +53,9 @@ Serve para um escritório com rede confiável. No `.env`:
 CRMLITE_BIND=0.0.0.0
 ```
 
-Rode `docker compose up -d` e acesse `http://IP-DO-COMPUTADOR:8080/app` nos outros aparelhos. Limitações: as senhas trafegam sem criptografia dentro da rede, e o navegador não oferece a instalação como aplicativo.
+Rode `docker compose up -d` e acesse `http://IP-DO-COMPUTADOR:8080/app` nos outros aparelhos. Para descobrir o IP, use `ipconfig` no Windows, `hostname -I` no Linux ou os Ajustes de Rede no macOS. Se não abrir, libere a porta 8080 no firewall desse computador.
+
+Limitações: as senhas trafegam sem criptografia dentro da rede, e o navegador não oferece a instalação como aplicativo nem as notificações no aparelho.
 
 > Nunca use essa opção em um servidor com IP público. O Docker abre a porta mesmo quando o firewall `ufw` diz que ela está fechada.
 

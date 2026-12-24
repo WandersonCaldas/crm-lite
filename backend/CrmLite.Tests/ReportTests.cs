@@ -129,7 +129,7 @@ public class DashboardTests(ApiFixture api) : IClassFixture<ApiFixture>
 
         var idle = Assert.Single(dashboard.List("stale"));
         Assert.Equal((stale, 20), (idle.Id(), idle.Int("daysIdle")));
-        await api.Admin.PostOkAsync("/api/interactions", new { type = "Call", content = "Retomei", opportunityId = stale });
+        await api.Admin.PostOkAsync("/api/interactions", new { type = "Call", content = "Retomei", customerId = idle.GetProperty("customer").Id() });
         Assert.Empty((await api.Admin.GetOkAsync("/api/dashboard")).List("stale"));
 
         var (sellerId, _, _) = await api.CreateSellerAsync();

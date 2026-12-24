@@ -35,9 +35,11 @@ As áreas ficam no menu superior. No celular, ficam na barra de baixo, e o botã
 - **Conversão** e **ticket médio** dos últimos 90 dias.
 - **Para fazer agora:** compromissos de hoje e tarefas atrasadas ou do dia.
 - **Perto de fechar:** negócios com previsão vencida ou para os próximos 15 dias.
-- **Negócios parados:** sem conversa nem mudança há 14 dias ou mais.
+- **Negócios parados:** sem mudança nem conversa registrada, no negócio ou na página do cliente, há 14 dias ou mais.
 
-Use **Responsável** para ver os números de uma pessoa.
+Essas listas mostram só os primeiros itens. Os demais estão em **Tarefas** e **Funil**.
+
+Use **Responsável** para ver os números de uma pessoa. Esse filtro aparece, em todas as telas, quando há mais de um usuário ativo.
 
 ## Leads
 
@@ -46,9 +48,9 @@ Use **Responsável** para ver os números de uma pessoa.
 Os números grandes no topo são filtros por situação: novos, em contato, qualificados, convertidos e descartados.
 
 - **Cadastrar:** **Novo lead**. Nome e origem são obrigatórios. A origem alimenta os relatórios.
-- **Mudar a situação:** na própria lista ou na página do lead.
+- **Mudar a situação:** na própria lista ou na página do lead. Um lead convertido não muda mais.
 - **Converter em cliente:** abra o lead e use **Converter em cliente**. O CRM cria o cliente, leva o histórico e, se você quiser, já abre uma oportunidade no funil.
-- **Descartar:** para quem não vai comprar. Dá para reabrir depois.
+- **Descartar:** para quem não vai comprar. Na página do lead, use **⋮ > Descartar lead**. Dá para reabrir depois.
 
 ## Clientes
 
@@ -63,25 +65,27 @@ Na página do cliente você encontra:
 - o próximo passo e o histórico de conversas;
 - contatos, oportunidades, tarefas e compromissos, cada um com um **+** para incluir.
 
-CPF e CNPJ são conferidos ao salvar e não podem se repetir. Clientes com oportunidades não podem ser excluídos: edite e desligue **Cliente ativo**.
+Para cadastrar, use **Novo cliente**. Só o tipo, o nome (ou razão social) e o responsável são obrigatórios.
+
+CPF e CNPJ são conferidos ao salvar e não podem se repetir. Clientes com oportunidades não podem ser excluídos: edite e desligue **Cliente ativo**. Excluir um cliente apaga também os contatos e o histórico dele.
 
 ## Funil
 
 ![Funil de vendas](imagens/funil.webp)
 
-Cada coluna é uma etapa, com a soma dos seus negócios. Para mudar um negócio de etapa:
+Cada coluna é uma etapa, com a soma dos seus negócios. Para cadastrar, use **Nova oportunidade**: título, cliente, etapa e responsável são obrigatórios. Para mudar um negócio de etapa:
 
-- **no computador**, arraste o cartão;
+- **no computador**, arraste o cartão ou use o menu **⋮ > Mover para**;
 - **no celular**, segure o cartão por um instante e arraste, ou use o menu **⋮ > Mover para**;
 - **pelo teclado**, use o botão de mover do cartão e siga as instruções lidas em voz alta pelo leitor de tela.
 
-Ao levar um negócio para **Perdido**, o CRM pede o motivo. As colunas **Ganho** e **Perdido** mostram só os últimos 30 dias; o restante está nos relatórios.
+Ao levar um negócio para **Perdido**, o CRM pede o motivo. As colunas **Ganho** e **Perdido** mostram só os últimos 30 dias. Os negócios mais antigos continuam na página de cada cliente e contam nos relatórios.
 
 Clique no cartão para abrir a oportunidade, com valor, etapas, histórico, tarefas e compromissos. Ali também é possível marcar como ganha ou perdida, reabrir, editar e excluir. Excluir uma oportunidade mantém as conversas na página do cliente.
 
 ## Histórico
 
-Aparece nas páginas de cliente, lead e oportunidade. Escreva o que aconteceu, escolha o tipo (anotação, ligação, WhatsApp, e-mail ou reunião) e clique em **Registrar**. Se foi em outro dia, ajuste a data antes.
+Aparece nas páginas de cliente, lead e oportunidade. Escreva o que aconteceu, escolha o tipo (anotação, ligação, WhatsApp, e-mail ou reunião) e clique em **Registrar**. Se foi em outro momento, clique antes em **Foi agora** e ajuste a data.
 
 O que é registrado em uma oportunidade também aparece no cliente. Mudanças de etapa entram sozinhas e não podem ser alteradas. Só o autor ou um administrador edita ou exclui uma conversa.
 
@@ -89,21 +93,21 @@ O que é registrado em uma oportunidade também aparece no cliente. Mudanças de
 
 ![Agenda](imagens/agenda.webp)
 
-Três visões: **Semana**, **Mês** e **Lista**, que é a inicial no celular. Clique em um horário vazio para criar um compromisso ou em um existente para alterá-lo. Vincule a um cliente ou oportunidade para que apareça também na página dele. **Responsável** mostra a agenda de uma pessoa.
+Três visões: **Semana**, **Mês** e **Lista**. No celular há só **Mês** e **Lista**, que é a inicial. Use **Novo compromisso** ou, na semana, clique em um horário vazio. Clique em um compromisso para alterá-lo. Vincule a um cliente ou oportunidade para que apareça também na página dele. **Responsável** mostra a agenda de uma pessoa.
 
 ## Tarefas e avisos
 
 ![Tarefas](imagens/tarefas.webp)
 
-A lista começa pelas suas tarefas de hoje. Para criar rápido, escreva na primeira linha, ajuste o prazo e tecle **Enter**. Em **Nova tarefa** há também lembrete, prioridade, vínculo e descrição. Marque a caixa para concluir; dá para desfazer em seguida.
+A tela abre nas suas tarefas de hoje. As demais ficam nas abas **Atrasadas**, **Próximas**, **Todas abertas** e **Concluídas**. Tarefas sem prazo aparecem só em **Todas abertas**. Para criar rápido, escreva na primeira linha, ajuste o prazo e tecle **Enter**. Em **Nova tarefa** há também lembrete, prioridade, vínculo e descrição. Marque a caixa para concluir; dá para desfazer em seguida.
 
-O **sino** no topo reúne tarefas atrasadas e do dia, lembretes e compromissos das próximas 24 horas. Em **Avisar também neste aparelho**, você permite notificações do sistema, que chegam enquanto o CRM estiver aberto.
+O **sino** no topo reúne as suas tarefas atrasadas e do dia, lembretes e compromissos das próximas 24 horas. Em **Avisar também neste aparelho**, você permite notificações do sistema, que chegam enquanto o CRM estiver aberto. O botão some depois que você responde ao navegador e só aparece no computador da instalação ou em um endereço HTTPS. No iPhone, é preciso antes [instalar o aplicativo](instalacao.md#instalar-como-aplicativo).
 
 ## Relatórios
 
 ![Relatórios no tema escuro](imagens/relatorios-escuro.webp)
 
-Escolha o período e, se quiser, o responsável. Os números consideram a data em que o negócio foi ganho ou perdido.
+Escolha o período e, se quiser, o responsável. Vendas e perdas contam na data em que o negócio foi ganho ou perdido. Os leads contam na data de cadastro. Cada consulta cobre até dois anos.
 
 - **Conversão:** ganhas divididas pelo total de fechadas.
 - **Ticket médio:** valor médio por venda.
@@ -116,13 +120,13 @@ Escolha o período e, se quiser, o responsável. Os números consideram a data e
 
 ![Etapas do funil](imagens/configuracoes.webp)
 
-Fica no menu com as suas iniciais.
+Fica no menu com as suas iniciais. Uma etapa só pode ser excluída quando não tem oportunidades, e **Ganho** e **Perdido** são fixas.
 
 | Aba | Quem vê | Para que serve |
 | --- | --- | --- |
 | Seu perfil | Todos | Nome, e-mail, telefone e senha |
 | Empresa | Administradores | Dados da empresa |
-| Equipe | Administradores | Criar usuários, definir senhas e desativar acessos |
+| Equipe | Administradores | Criar usuários, definir senhas (ícone de chave) e desativar acessos |
 | Etapas do funil | Administradores | Nome, cor, ordem e chance de cada etapa |
 
 ### O que cada perfil pode fazer
@@ -130,9 +134,9 @@ Fica no menu com as suas iniciais.
 | Ação | Vendedor | Administrador |
 | --- | :---: | :---: |
 | Ver, criar e editar clientes, leads, vendas, agenda e tarefas | Sim | Sim |
-| Excluir registros próprios | Sim | Sim |
-| Excluir registros de outras pessoas | Não | Sim |
-| Passar um registro para outra pessoa | Só os próprios | Sim |
+| Excluir registros em que é o responsável | Sim | Sim |
+| Excluir registros de outros responsáveis | Não | Sim |
+| Trocar o responsável de um registro | Só quando é o responsável | Sim |
 | Gerenciar equipe, empresa e etapas | Não | Sim |
 
 O tema claro ou escuro fica no mesmo menu e vale só para o aparelho.

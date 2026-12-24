@@ -94,13 +94,19 @@ public static class DashboardEndpoints
         return db.Leads.CountAsync(l => l.CreatedAt >= start && l.CreatedAt < end && (ownerId == null || l.OwnerId == ownerId), ct);
     }
 
+    /// <summary>
+    /// Negócios sem novidade. Uma conversa na ficha do cliente também conta, desde que não seja sobre
+    /// outra oportunidade dele.
+    /// </summary>
     private static async Task<List<StaleOpportunity>> GetStaleAsync(IQueryable<Opportunity> open, AppClock clock, CancellationToken ct)
     {
         var now = clock.Now;
         var limit = now.AddDays(-StaleAfterDays);
 
         var rows = await open
-            .Where(o => o.UpdatedAt <= limit && o.StageChangedAt <= limit && !o.Interactions.Any(i => i.OccurredAt > limit))
+            .Where(o => o.UpdatedAt <= limit && o.StageChangedAt <= limit)
+            .Where(o => !o.Customer.Interactions.Any(i =>
+                i.OccurredAt > limit && (i.OpportunityId == null || i.OpportunityId == o.Id)))
             .OrderByDescending(o => o.Value)
             .Take(5)
             .Select(o => new
@@ -111,7 +117,9 @@ public static class DashboardEndpoints
                 o.Value,
                 o.UpdatedAt,
                 o.StageChangedAt,
-                LastInteractionAt = o.Interactions.Max(i => (DateTimeOffset?)i.OccurredAt),
+                LastInteractionAt = o.Customer.Interactions
+                    .Where(i => i.OpportunityId == null || i.OpportunityId == o.Id)
+                    .Max(i => (DateTimeOffset?)i.OccurredAt),
             })
             .ToListAsync(ct);
 

@@ -8,6 +8,8 @@ Leia antes o que mudou no [CHANGELOG](../CHANGELOG.md). Dentro da pasta `crm-lit
    ./scripts/backup.sh
    ```
 
+   No Windows, veja [como fazer o backup](backup.md#no-windows).
+
 2. Baixe a versão nova e aplique:
 
    ```bash
@@ -17,7 +19,7 @@ Leia antes o que mudou no [CHANGELOG](../CHANGELOG.md). Dentro da pasta `crm-lit
 
 O banco é ajustado automaticamente quando o CRM inicia, e seus dados são mantidos. O sistema fica fora do ar por alguns segundos. Confira com `docker compose ps`: `app` deve aparecer como `healthy`.
 
-Quem estiver com o CRM aberto verá o aviso **Há uma versão nova do CRM Lite** com o botão **Atualizar**.
+Quem já usava o CRM verá, ao abrir ou recarregar a página, o aviso **Há uma versão nova do CRM Lite** com o botão **Atualizar**. Em rede local sem HTTPS o aviso não aparece: basta recarregar a página.
 
 Instalou pelo ZIP? Baixe o ZIP novo e copie o conteúdo por cima da pasta antiga, mantendo o arquivo `.env` e a pasta `backups`. Depois rode `docker compose up -d --build`.
 
@@ -31,4 +33,6 @@ docker compose up -d --build
 ./scripts/restore.sh backups/ARQUIVO.dump
 ```
 
-Para retomar as atualizações depois, use `git checkout main`.
+Instalou pelo ZIP? No lugar do `git checkout`, copie por cima os arquivos do ZIP da versão antiga, disponível em [Releases](https://github.com/WandersonCaldas/crm-lite/releases).
+
+Para retomar as atualizações depois, rode `git checkout main` e repita os passos do início.

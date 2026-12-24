@@ -76,6 +76,6 @@ dotnet ef migrations add NomeDaMudanca --project backend/CrmLite.Api --output-di
 
 ## Publicar uma versão
 
-1. Atualize `CHANGELOG.md`, a versão em `frontend/package.json` e o padrão de `CRMLITE_VERSION` em `docker-compose.yml`.
+1. Atualize `CHANGELOG.md`, a versão em `frontend/package.json` e `frontend/package-lock.json` e o padrão de `CRMLITE_VERSION` em `docker-compose.yml`.
 2. Espere o CI passar na `main`.
 3. Crie a tag `vX.Y.Z` e a release com o trecho do changelog.

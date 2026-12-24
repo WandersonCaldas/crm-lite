@@ -177,7 +177,7 @@ function Tour() {
         etapas para combinar com o jeito que a sua empresa vende. Quando um negócio se perde, o motivo fica anotado.
       </Step>
       <Step title="Abra o cliente e saiba onde a conversa parou" image={customer} alt="Página de um cliente com histórico de interações, contatos, oportunidades e tarefas" flip>
-        Ligações, visitas, e-mails e mensagens ficam em ordem na página do cliente, junto dos contatos, dos negócios e
+        Ligações, reuniões, e-mails e mensagens ficam em ordem na página do cliente, junto dos contatos, dos negócios e
         do que falta fazer. O botão de WhatsApp abre a conversa com o número cadastrado.
       </Step>
       <Step title="Veja a semana inteira da equipe" image={agenda} alt="Agenda semanal com reuniões, ligações e visitas nos horários marcados">

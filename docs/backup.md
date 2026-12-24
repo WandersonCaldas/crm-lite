@@ -16,7 +16,7 @@ Para gravar em outro lugar, informe a pasta: `./scripts/backup.sh /mnt/hd-extern
 
 ### No Windows
 
-Rode o mesmo comando no **Git Bash**, que vem com o Git para Windows. No PowerShell:
+Rode o mesmo comando no **Git Bash**, que vem com o Git para Windows. Se preferir o PowerShell, use os comandos abaixo. Eles gravam `crm-lite.dump` na própria pasta `crm-lite` e substituem o arquivo anterior de mesmo nome:
 
 ```powershell
 docker compose exec -T db pg_dump -U crmlite -d crmlite -Fc -f /tmp/crm.dump
@@ -27,12 +27,14 @@ Não use `>` para gravar o arquivo no PowerShell: versões antigas corrompem dad
 
 ## Automatizar no Linux
 
-Rode `crontab -e` e adicione as linhas abaixo, trocando o caminho. Elas fazem um backup por dia às 2h e apagam os que têm mais de 30 dias:
+Com o mesmo usuário que instalou o CRM, rode `crontab -e` e adicione as linhas abaixo, trocando o caminho. Elas fazem um backup por dia às 2h e apagam os que têm mais de 30 dias:
 
 ```cron
 0 2 * * * /home/usuario/crm-lite/scripts/backup.sh >> /home/usuario/crm-backup.log 2>&1
 30 2 * * * find /home/usuario/crm-lite/backups -name 'crm-lite-*.dump' -mtime +30 -delete
 ```
+
+No Windows e no macOS, este guia não cobre o agendamento. Faça o backup manualmente, em um dia fixo da semana.
 
 ## Cuidados
 
