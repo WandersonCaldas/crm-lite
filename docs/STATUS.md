@@ -1,6 +1,6 @@
 # Status do desenvolvimento
 
-Retomada rápida. Branch de trabalho: `develop`; `main` recebe a 1.0.0 por PR após aprovação.
+Versão 1.0.0 publicada em 24/12/2026. Trabalho novo em `develop`; `main` recebe as versões por PR.
 
 ## Decisões
 
@@ -18,8 +18,8 @@ Retomada rápida. Branch de trabalho: `develop`; `main` recebe a 1.0.0 por PR ap
 - [x] Revisão de segurança
 - [x] Testes de ponta a ponta, acessibilidade e PWA
 - [x] Documentação, backup, restauração, HTTPS e instalação limpa conferidos
-- [ ] Aprovação do PR da 1.0.0
-- [ ] Tag `v1.0.0`, release e data no `CHANGELOG.md`
+- [x] Aprovação do PR da 1.0.0
+- [x] Tag `v1.0.0`, release e data no `CHANGELOG.md`
 
 ## Limitações conhecidas
 
