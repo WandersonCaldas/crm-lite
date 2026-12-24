@@ -29,7 +29,7 @@ export default function SettingsPage() {
             <TabsTrigger
               key={value}
               value={value}
-              className="h-11 flex-none rounded-b-none border-0 px-4 font-semibold data-[state=active]:bg-brand data-[state=active]:text-brand-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-brand dark:data-[state=active]:text-brand-foreground"
+              className="h-11 flex-none rounded-b-none border-0 px-4 font-semibold text-muted-foreground data-[state=active]:bg-brand data-[state=active]:text-brand-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-brand dark:data-[state=active]:text-brand-foreground"
             >
               {label}
             </TabsTrigger>

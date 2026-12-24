@@ -354,7 +354,7 @@ export function FormSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="gap-0 sm:max-w-lg" {...(!description && { 'aria-describedby': undefined })}>
         <SheetHeader className="border-b px-5 py-4 pr-12">
-          <SheetTitle className="poster text-2xl">{title}</SheetTitle>
+          <SheetTitle className="poster text-2xl font-extrabold">{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}
         </SheetHeader>
         <form
