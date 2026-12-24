@@ -17,7 +17,7 @@ export default defineConfig({
     { name: 'primeiro-acesso', testMatch: 'primeiro-acesso.spec.ts' },
     {
       name: 'desktop',
-      testMatch: 'fluxos.spec.ts',
+      testMatch: ['fluxos.spec.ts', 'pwa.spec.ts'],
       dependencies: ['primeiro-acesso'],
       use: { ...devices['Desktop Chrome'], storageState: 'test-results/sessao.json' },
     },
